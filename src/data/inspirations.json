@@ -1,0 +1,840 @@
+[
+  {
+    "id": "linear",
+    "title": "Linear",
+    "liveUrl": "https://linear.app",
+    "categories": [ "websites", "web-apps", "productivity", "development-tools", "interface" ],
+    "addedAt": "2025-12-20",
+    "popularity": 48210,
+    "description": "A near-black canvas, razor-thin borders and a product-UI hero that does all the selling — the reference point for modern SaaS sites.",
+    "featured": true,
+    "preview": { "layout": "product", "bg": "#08090a", "fg": "#f7f8f8", "accent": "#5e6ad2", "headline": "Plan and build\nproducts, faster", "sub": "Purpose-built for planning and shipping great software.", "logo": "half", "badge": "Introducing Linear Agents", "cta": "Start building", "ui": "list", "nav": [ "Product", "Resources", "Pricing", "Customers" ] }
+  },
+  {
+    "id": "vercel",
+    "title": "Vercel",
+    "liveUrl": "https://vercel.com",
+    "categories": [ "websites", "development-tools", "ai" ],
+    "addedAt": "2025-12-08",
+    "popularity": 45120,
+    "description": "Monochrome precision: a hairline grid backdrop, centered headline and a terminal that makes deploying feel like a one-liner.",
+    "featured": true,
+    "preview": { "layout": "centered", "bg": "#000000", "fg": "#ededed", "accent": "#ededed", "headline": "Build and deploy\non the AI Cloud", "sub": "The developer platform for shipping the best web experiences.", "logo": "triangle", "deco": "grid", "ui": "terminal", "cta": "Start deploying", "nav": [ "Products", "Solutions", "Resources", "Enterprise", "Pricing" ] }
+  },
+  {
+    "id": "raycast",
+    "title": "Raycast",
+    "liveUrl": "https://www.raycast.com",
+    "categories": [ "websites", "productivity", "desktop-apps", "development-tools" ],
+    "addedAt": "2025-12-17",
+    "popularity": 39870,
+    "description": "Dark, keyboard-first and confident. The command palette hero shows the product instantly while a single red accent keeps it warm.",
+    "featured": true,
+    "preview": { "layout": "centered", "bg": "#0b0b0c", "fg": "#f5f5f5", "accent": "#ff6363", "headline": "Your shortcut\nto everything", "sub": "A collection of powerful productivity tools, all in one launcher.", "logo": "slash", "deco": "rings", "ui": "palette", "cta": "Download for Mac", "badge": "Now available on Windows" }
+  },
+  {
+    "id": "supabase",
+    "title": "Supabase",
+    "liveUrl": "https://supabase.com",
+    "categories": [ "websites", "development-tools", "web-apps" ],
+    "addedAt": "2025-11-20",
+    "popularity": 36540,
+    "description": "Developer-first storytelling with live code front and center, a signature green accent and generous dark surfaces.",
+    "preview": { "layout": "code", "bg": "#121212", "fg": "#ededed", "accent": "#3ecf8e", "headline": "Build in a weekend\nScale to millions", "sub": "The Postgres development platform.", "logo": "bars", "cta": "Start your project" }
+  },
+  {
+    "id": "resend",
+    "title": "Resend",
+    "liveUrl": "https://resend.com",
+    "categories": [ "websites", "development-tools", "marketing" ],
+    "addedAt": "2025-10-30",
+    "popularity": 28760,
+    "description": "Quiet luxury for developer tools — pitch-black backdrop, concentric rings and type set with lots of air.",
+    "preview": { "layout": "centered", "bg": "#000000", "fg": "#f0f0f0", "accent": "#ffffff", "headline": "Email for\ndevelopers", "sub": "The best way to reach humans instead of spam folders.", "logo": "square", "deco": "rings", "ui": "terminal", "cta": "Get started" }
+  },
+  {
+    "id": "cursor",
+    "title": "Cursor",
+    "liveUrl": "https://cursor.com",
+    "categories": [ "websites", "ai", "development-tools", "desktop-apps" ],
+    "addedAt": "2025-12-11",
+    "popularity": 47350,
+    "description": "An editor-first hero that drops you straight into the product. Restrained palette, crisp mono details and zero filler.",
+    "featured": true,
+    "preview": { "layout": "code", "bg": "#0e0e0e", "fg": "#f2f2f2", "accent": "#8db4ff", "headline": "The AI code\neditor", "sub": "Built to make you extraordinarily productive.", "logo": "diamond", "cta": "Download", "badge": "New: background agents" }
+  },
+  {
+    "id": "perplexity",
+    "title": "Perplexity",
+    "liveUrl": "https://www.perplexity.ai",
+    "categories": [ "websites", "ai", "web-apps", "productivity" ],
+    "addedAt": "2025-11-14",
+    "popularity": 33410,
+    "description": "The search box is the hero. Warm off-white canvas, a calm teal accent and suggestion chips that invite the first query.",
+    "preview": { "layout": "search", "bg": "#fbfaf4", "fg": "#13343b", "accent": "#20808d", "headline": "Where knowledge begins", "sub": "Ask anything. Get trustworthy answers with sources.", "logo": "plus" }
+  },
+  {
+    "id": "midjourney",
+    "title": "Midjourney",
+    "liveUrl": "https://www.midjourney.com",
+    "categories": [ "websites", "ai", "design-tools", "web-apps" ],
+    "addedAt": "2025-09-18",
+    "popularity": 30980,
+    "description": "A gallery-led layout where the output is the marketing — big statement type over a grid of generated work.",
+    "preview": { "layout": "grid", "bg": "#0c0c0d", "fg": "#f2f2f2", "accent": "#e4572e", "headline": "Explore new mediums\nof thought and imagination", "logo": "ring", "nav": [ "Explore", "Create", "Organize", "Discover" ], "cta": "Sign up" }
+  },
+  {
+    "id": "runway",
+    "title": "Runway",
+    "liveUrl": "https://runwayml.com",
+    "categories": [ "websites", "ai", "design-tools", "web-apps" ],
+    "addedAt": "2025-10-07",
+    "popularity": 24330,
+    "description": "Cinematic and minimal: a stark black stage, centered headline and a browser frame that previews the creative suite.",
+    "preview": { "layout": "centered", "bg": "#0a0a0a", "fg": "#fafafa", "accent": "#fafafa", "headline": "Tools for human\nimagination", "sub": "World-class video models for creatives and studios.", "logo": "circle", "deco": "none", "ui": "browser", "cta": "Try Runway" }
+  },
+  {
+    "id": "elevenlabs",
+    "title": "ElevenLabs",
+    "liveUrl": "https://elevenlabs.io",
+    "categories": [ "websites", "ai", "web-apps" ],
+    "addedAt": "2025-11-05",
+    "popularity": 27190,
+    "description": "Clean white canvas, dotted texture and an audio waveform that turns an invisible product into something you can see.",
+    "preview": { "layout": "centered", "bg": "#ffffff", "fg": "#0a0a0a", "accent": "#0a0a0a", "headline": "The most realistic\nvoice AI platform", "sub": "Lifelike speech, voice cloning and dubbing in 70+ languages.", "logo": "bars", "deco": "dots", "ui": "wave", "cta": "Get started free" }
+  },
+  {
+    "id": "mistral",
+    "title": "Mistral AI",
+    "liveUrl": "https://mistral.ai",
+    "categories": [ "websites", "ai", "branding" ],
+    "addedAt": "2025-08-26",
+    "popularity": 21870,
+    "description": "Oversized type and a bold orange signature give this AI lab a distinctly European, editorial voice.",
+    "preview": { "layout": "bigtype", "bg": "#fffaeb", "fg": "#1e1b16", "accent": "#fa520f", "headline": "Frontier AI.\nIn your hands.", "sub": "Open, portable generative AI", "logo": "square" }
+  },
+  {
+    "id": "granola",
+    "title": "Granola",
+    "liveUrl": "https://www.granola.ai",
+    "categories": [ "websites", "ai", "productivity", "desktop-apps" ],
+    "addedAt": "2025-10-22",
+    "popularity": 19450,
+    "description": "Friendly serif headlines and an olive still-life panel make an AI note-taker feel human and approachable.",
+    "preview": { "layout": "editorial", "bg": "#f7f6f1", "fg": "#1d1d1b", "accent": "#7c8f4a", "font": "serif", "headline": "The AI notepad\nfor busy\nmeetings", "sub": "Granola takes your raw notes and makes them great.", "logo": "circle", "nav": [ "Product", "Pricing", "Blog" ], "cta": "Download" }
+  },
+  {
+    "id": "lovable",
+    "title": "Lovable",
+    "liveUrl": "https://lovable.dev",
+    "categories": [ "websites", "ai", "web-apps", "development-tools" ],
+    "addedAt": "2025-12-14",
+    "popularity": 41230,
+    "description": "A prompt box as the entire value proposition. Warm charcoal tones and a coral accent keep the AI builder inviting.",
+    "preview": { "layout": "search", "bg": "#141312", "fg": "#f6f3ee", "accent": "#ff6a3d", "headline": "Build something\nLovable", "sub": "Create apps and websites by chatting with AI.", "logo": "diamond", "cta": "Ask Lovable to create a landing page…" }
+  },
+  {
+    "id": "railway",
+    "title": "Railway",
+    "liveUrl": "https://railway.com",
+    "categories": [ "websites", "development-tools", "web-apps" ],
+    "addedAt": "2025-07-30",
+    "popularity": 18760,
+    "description": "Deep violet surfaces and a project canvas preview that explains infrastructure without a single diagram.",
+    "preview": { "layout": "product", "bg": "#13111c", "fg": "#f7f7f8", "accent": "#8b5cf6", "headline": "Shipping great\nproducts is hard", "sub": "Scaling infrastructure shouldn’t be. Deploy anything in seconds.", "logo": "ring", "ui": "board", "cta": "Deploy a project" }
+  },
+  {
+    "id": "warp",
+    "title": "Warp",
+    "liveUrl": "https://www.warp.dev",
+    "categories": [ "websites", "development-tools", "desktop-apps", "ai" ],
+    "addedAt": "2025-09-09",
+    "popularity": 22640,
+    "description": "A terminal reimagined as a marketing surface — grid backdrop, centered type and a command session as the hero visual.",
+    "preview": { "layout": "centered", "bg": "#0d0d0d", "fg": "#f4f4f4", "accent": "#3ea8ff", "headline": "The agentic development\nenvironment", "sub": "A modern terminal with AI agents built in.", "logo": "slash", "deco": "grid", "ui": "terminal", "cta": "Download Warp" }
+  },
+  {
+    "id": "neon",
+    "title": "Neon",
+    "liveUrl": "https://neon.com",
+    "categories": [ "websites", "development-tools" ],
+    "addedAt": "2025-08-12",
+    "popularity": 17320,
+    "description": "Electric green on pure black with a split code hero — a database site that reads like a well-written README.",
+    "preview": { "layout": "code", "bg": "#000000", "fg": "#f2f2f2", "accent": "#00e599", "headline": "Postgres for\nthe AI era", "sub": "Serverless, branchable, autoscaling Postgres.", "logo": "square", "cta": "Start for free", "badge": "Database branching for every PR" }
+  },
+  {
+    "id": "clerk",
+    "title": "Clerk",
+    "liveUrl": "https://clerk.com",
+    "categories": [ "websites", "development-tools", "web-apps" ],
+    "addedAt": "2025-06-24",
+    "popularity": 15980,
+    "description": "Bright, airy developer marketing with a violet accent and a code sample that proves how little setup is needed.",
+    "preview": { "layout": "code", "bg": "#ffffff", "fg": "#131316", "accent": "#6c47ff", "headline": "Authentication\nfor modern apps", "sub": "Drop-in sign-in, user management and billing.", "logo": "half", "cta": "Start building" }
+  },
+  {
+    "id": "tailwindcss",
+    "title": "Tailwind CSS",
+    "liveUrl": "https://tailwindcss.com",
+    "categories": [ "websites", "development-tools", "design-tools" ],
+    "addedAt": "2025-05-19",
+    "popularity": 34870,
+    "description": "Docs-grade clarity on a midnight canvas, with a sky-blue accent and syntax-highlighted examples doing the persuading.",
+    "preview": { "layout": "code", "bg": "#030712", "fg": "#f9fafb", "accent": "#38bdf8", "headline": "Build modern\nsites without\nleaving HTML", "sub": "A utility-first CSS framework packed with classes.", "logo": "diamond", "cta": "Get started" }
+  },
+  {
+    "id": "figma",
+    "title": "Figma",
+    "liveUrl": "https://www.figma.com",
+    "categories": [ "websites", "design-tools", "branding" ],
+    "addedAt": "2025-10-01",
+    "popularity": 38990,
+    "description": "Huge, playful headlines and a purple flourish — brand confidence that lets typography carry the page.",
+    "preview": { "layout": "bigtype", "bg": "#ffffff", "fg": "#000000", "accent": "#a259ff", "headline": "Make anything\npossible", "sub": "Design, prototype and build", "logo": "circle" }
+  },
+  {
+    "id": "framer",
+    "title": "Framer",
+    "liveUrl": "https://www.framer.com",
+    "categories": [ "websites", "design-tools", "web-apps" ],
+    "addedAt": "2025-12-09",
+    "popularity": 40210,
+    "description": "Black canvas, electric blue and a live site preview — a website builder that demonstrates its own output.",
+    "featured": true,
+    "preview": { "layout": "centered", "bg": "#000000", "fg": "#ffffff", "accent": "#0099ff", "headline": "Build better\nsites, faster", "sub": "The website builder loved by designers.", "logo": "slash", "deco": "none", "ui": "browser", "cta": "Start for free" }
+  },
+  {
+    "id": "spline",
+    "title": "Spline",
+    "liveUrl": "https://spline.design",
+    "categories": [ "websites", "design-tools", "web-apps" ],
+    "addedAt": "2025-07-15",
+    "popularity": 20410,
+    "description": "Soft dotted textures and a crisp centered layout give this 3D tool a calm, approachable entry point.",
+    "preview": { "layout": "centered", "bg": "#0e0e10", "fg": "#f5f5f7", "accent": "#5a5bff", "headline": "Design and\ncollaborate in 3D", "sub": "Create interactive 3D experiences for the web.", "logo": "ring", "deco": "dots", "ui": "browser", "cta": "Get started" }
+  },
+  {
+    "id": "rive",
+    "title": "Rive",
+    "liveUrl": "https://rive.app",
+    "categories": [ "websites", "design-tools", "interface" ],
+    "addedAt": "2025-06-03",
+    "popularity": 16540,
+    "description": "Hot-pink accents on near-black, with a board-style editor preview that hints at the state machines underneath.",
+    "preview": { "layout": "product", "bg": "#0b0b0b", "fg": "#f5f5f5", "accent": "#ff3d71", "headline": "Interactive motion\nfor every screen", "sub": "Design and ship real-time interactive graphics.", "logo": "plus", "ui": "board", "cta": "Start for free" }
+  },
+  {
+    "id": "webflow",
+    "title": "Webflow",
+    "liveUrl": "https://webflow.com",
+    "categories": [ "websites", "design-tools", "marketing" ],
+    "addedAt": "2025-04-28",
+    "popularity": 23780,
+    "description": "Enterprise-grade marketing done lightly: white space, a confident blue CTA and a browser frame showing real sites.",
+    "preview": { "layout": "product", "bg": "#ffffff", "fg": "#080808", "accent": "#146ef5", "headline": "Build with the power\nof code, without code", "sub": "The visual-first website platform for marketing teams.", "logo": "bars", "ui": "browser", "cta": "Start building" }
+  },
+  {
+    "id": "notion",
+    "title": "Notion",
+    "liveUrl": "https://www.notion.com",
+    "categories": [ "websites", "productivity", "web-apps", "ai" ],
+    "addedAt": "2025-09-25",
+    "popularity": 42760,
+    "description": "Clean, friendly and familiar. The kanban preview and blue CTA make an all-in-one workspace feel simple.",
+    "preview": { "layout": "product", "bg": "#ffffff", "fg": "#191919", "accent": "#2383e2", "headline": "One workspace.\nEvery team.", "sub": "Docs, projects and knowledge — now with built-in AI.", "logo": "square", "ui": "board", "cta": "Get Notion free" }
+  },
+  {
+    "id": "things",
+    "title": "Things 3",
+    "liveUrl": "https://culturedcode.com/things/",
+    "categories": [ "websites", "productivity", "mobile-apps", "desktop-apps" ],
+    "addedAt": "2025-12-13",
+    "popularity": 26880,
+    "description": "Apple-level polish: soft greys, a single blue accent and device mockups that show the app’s calm task lists.",
+    "preview": { "layout": "mobile", "bg": "#f6f7f9", "fg": "#1b1c1e", "accent": "#2a7cf7", "headline": "The task\nmanager that\njust works", "sub": "Award-winning design for Mac, iPhone and iPad.", "logo": "square", "cta": "Download" }
+  },
+  {
+    "id": "superhuman",
+    "title": "Superhuman",
+    "liveUrl": "https://superhuman.com",
+    "categories": [ "websites", "productivity", "desktop-apps", "ai" ],
+    "addedAt": "2025-05-06",
+    "popularity": 19870,
+    "description": "Moody violet tones and refined serif type sell speed with an unexpectedly editorial, premium feel.",
+    "preview": { "layout": "editorial", "bg": "#0f0d17", "fg": "#f4f2ff", "accent": "#8f7cf2", "font": "serif", "headline": "The fastest\nemail\nexperience", "sub": "Fly through your inbox twice as fast.", "logo": "diamond", "nav": [ "Product", "Pricing", "Customers" ], "cta": "Get Superhuman" }
+  },
+  {
+    "id": "cal",
+    "title": "Cal.com",
+    "liveUrl": "https://cal.com",
+    "categories": [ "websites", "productivity", "web-apps" ],
+    "addedAt": "2025-08-04",
+    "popularity": 18230,
+    "description": "Strictly monochrome with soft grey surfaces — a scheduling tool that looks as dependable as it is.",
+    "preview": { "layout": "product", "bg": "#f4f4f4", "fg": "#111111", "accent": "#111111", "headline": "Scheduling\ninfrastructure for all", "sub": "The open-source scheduling platform for everyone.", "logo": "circle", "ui": "list", "cta": "Get started" }
+  },
+  {
+    "id": "loom",
+    "title": "Loom",
+    "liveUrl": "https://www.loom.com",
+    "categories": [ "websites", "productivity", "marketing" ],
+    "addedAt": "2025-02-20",
+    "popularity": 14760,
+    "description": "Bright and personable with a purple accent and a browser preview showing async video in context.",
+    "preview": { "layout": "centered", "bg": "#ffffff", "fg": "#1a1a2e", "accent": "#625df5", "headline": "One video is worth\na thousand words", "sub": "Record quick videos of your screen and camera.", "logo": "plus", "deco": "dots", "ui": "browser", "cta": "Get Loom for free" }
+  },
+  {
+    "id": "mercury",
+    "title": "Mercury",
+    "liveUrl": "https://mercury.com",
+    "categories": [ "websites", "finance", "branding" ],
+    "addedAt": "2025-12-15",
+    "popularity": 37650,
+    "description": "A masterclass in fintech trust: muted indigo surfaces, a balance chart hero and a card that feels premium at a glance.",
+    "featured": true,
+    "preview": { "layout": "finance", "bg": "#171721", "fg": "#ededf3", "accent": "#5266eb", "headline": "Banking built for\nambitious companies", "sub": "Business checking, cards, bill pay and more.", "logo": "ring", "cta": "Open account" }
+  },
+  {
+    "id": "ramp",
+    "title": "Ramp",
+    "liveUrl": "https://ramp.com",
+    "categories": [ "websites", "finance", "web-apps" ],
+    "addedAt": "2025-10-15",
+    "popularity": 25430,
+    "description": "Warm off-white paired with an unmistakable lime card — finance software with real brand personality.",
+    "preview": { "layout": "finance", "bg": "#f4f2ec", "fg": "#1b1b1b", "accent": "#e4f222", "headline": "Spend less time\non finance", "sub": "Corporate cards, bill pay and expenses in one place.", "logo": "slash", "cta": "Get started" }
+  },
+  {
+    "id": "brex",
+    "title": "Brex",
+    "liveUrl": "https://www.brex.com",
+    "categories": [ "websites", "finance", "ai" ],
+    "addedAt": "2025-06-17",
+    "popularity": 15320,
+    "description": "Dark charcoal with confident orange highlights, pairing a live balance view with a striking corporate card.",
+    "preview": { "layout": "finance", "bg": "#121212", "fg": "#f3f3f3", "accent": "#ff6b2c", "headline": "The AI-powered\nspend platform", "sub": "Corporate cards, banking and expenses built for scale.", "logo": "square", "cta": "Get started" }
+  },
+  {
+    "id": "wise",
+    "title": "Wise",
+    "liveUrl": "https://wise.com",
+    "categories": [ "websites", "finance", "branding" ],
+    "addedAt": "2025-12-10",
+    "popularity": 29870,
+    "description": "Bright lime and forest green with massive, chunky type — a money app that refuses to look like a bank.",
+    "preview": { "layout": "bigtype", "bg": "#9fe870", "fg": "#163300", "accent": "#163300", "headline": "Money for here,\nthere and\neverywhere", "sub": "International money transfers", "logo": "slash" }
+  },
+  {
+    "id": "robinhood",
+    "title": "Robinhood",
+    "liveUrl": "https://robinhood.com",
+    "categories": [ "websites", "finance", "mobile-apps" ],
+    "addedAt": "2025-04-08",
+    "popularity": 21980,
+    "description": "Pure black with an acid-lime accent and floating phones — investing presented like a consumer tech launch.",
+    "preview": { "layout": "mobile", "bg": "#000000", "fg": "#f5f5f5", "accent": "#ccff00", "headline": "Invest in what\nyou believe in", "sub": "Stocks, options and crypto — all in one app.", "logo": "diamond", "cta": "Sign up" }
+  },
+  {
+    "id": "copilot-money",
+    "title": "Copilot Money",
+    "liveUrl": "https://copilot.money",
+    "categories": [ "websites", "finance", "mobile-apps" ],
+    "addedAt": "2025-07-08",
+    "popularity": 12480,
+    "description": "Polished iOS-native aesthetics: deep navy, gentle blue highlights and app screens that feel tactile.",
+    "preview": { "layout": "mobile", "bg": "#0f1115", "fg": "#f2f4f8", "accent": "#4c7bf5", "headline": "Personal finance,\nbeautifully done", "sub": "Track spending, budgets and investments with ease.", "logo": "circle", "cta": "Download" }
+  },
+  {
+    "id": "aesop",
+    "title": "Aesop",
+    "liveUrl": "https://www.aesop.com",
+    "categories": [ "websites", "ecommerce", "branding", "catalog" ],
+    "addedAt": "2025-12-19",
+    "popularity": 31240,
+    "description": "Muted parchment tones, literary serif type and still-life art direction — luxury retail with restraint.",
+    "preview": { "layout": "editorial", "bg": "#fffef2", "fg": "#252525", "accent": "#9c8a6e", "font": "serif", "headline": "Formulations\nfor skin, hair\nand body", "sub": "Thoughtfully formulated, meticulously considered.", "logo": "ring", "nav": [ "Skin", "Hair", "Body", "Fragrance" ], "cta": "Shop" }
+  },
+  {
+    "id": "allbirds",
+    "title": "Allbirds",
+    "liveUrl": "https://www.allbirds.com",
+    "categories": [ "websites", "ecommerce" ],
+    "addedAt": "2025-03-04",
+    "popularity": 13870,
+    "description": "A tidy, conversion-focused storefront: soft grey hero, clear product cards and a crisp announcement bar.",
+    "preview": { "layout": "commerce", "bg": "#ffffff", "fg": "#212121", "accent": "#212121", "headline": "Comfort that\ngoes the distance", "sub": "Shoes made from natural materials.", "badge": "Free shipping on orders over $75", "cta": "Shop men", "nav": [ "Men", "Women", "New Arrivals", "Sale" ] }
+  },
+  {
+    "id": "glossier",
+    "title": "Glossier",
+    "liveUrl": "https://www.glossier.com",
+    "categories": [ "websites", "ecommerce", "branding" ],
+    "addedAt": "2025-05-27",
+    "popularity": 17650,
+    "description": "Signature millennial pink, plenty of white space and soft product art that keeps the brand front and center.",
+    "preview": { "layout": "commerce", "bg": "#ffffff", "fg": "#1a1a1a", "accent": "#f5c9c4", "headline": "Skin first.\nMakeup second.", "sub": "Beauty inspired by real life.", "badge": "New: Balm Dotcom in Cherry", "cta": "Shop now", "nav": [ "Skincare", "Makeup", "Body", "Fragrance" ] }
+  },
+  {
+    "id": "teenage-engineering",
+    "title": "Teenage Engineering",
+    "liveUrl": "https://teenage.engineering",
+    "categories": [ "websites", "ecommerce", "tech", "catalog" ],
+    "addedAt": "2025-12-16",
+    "popularity": 35980,
+    "description": "Industrial-design minimalism with a bright orange accent and a product grid that reads like a museum catalog.",
+    "featured": true,
+    "preview": { "layout": "grid", "bg": "#f2f2f2", "fg": "#0f0f0f", "accent": "#ff5700", "headline": "Products for\nmusicians and creators", "nav": [ "Products", "Store", "Guides", "Now" ], "cta": "Store", "logo": "plus" }
+  },
+  {
+    "id": "nothing",
+    "title": "Nothing",
+    "liveUrl": "https://nothing.tech",
+    "categories": [ "websites", "tech", "ecommerce", "branding" ],
+    "addedAt": "2025-10-27",
+    "popularity": 28340,
+    "description": "Monospaced, dot-matrix-inspired type on black with a single red accent — hardware branding with attitude.",
+    "preview": { "layout": "bigtype", "bg": "#000000", "fg": "#ffffff", "accent": "#d71921", "font": "mono", "headline": "Come to\nthe bright side", "sub": "Phones, audio and accessories", "logo": "circle" }
+  },
+  {
+    "id": "oura",
+    "title": "Oura",
+    "liveUrl": "https://ouraring.com",
+    "categories": [ "websites", "ecommerce", "tech" ],
+    "addedAt": "2025-06-30",
+    "popularity": 16890,
+    "description": "Dark, jewellery-like presentation with champagne-gold accents that position a wearable as a luxury object.",
+    "preview": { "layout": "commerce", "bg": "#0c0c0c", "fg": "#f2efe9", "accent": "#c8b48c", "headline": "Know your body\nbetter", "sub": "The smart ring for sleep, activity and recovery.", "badge": "Free shipping and returns", "cta": "Shop Oura Ring", "nav": [ "Shop", "How it works", "Membership" ] }
+  },
+  {
+    "id": "our-place",
+    "title": "Our Place",
+    "liveUrl": "https://fromourplace.com",
+    "categories": [ "websites", "ecommerce", "catalog" ],
+    "addedAt": "2025-02-11",
+    "popularity": 11760,
+    "description": "Warm terracotta, cream backgrounds and serif headlines give a cookware store the feel of a lifestyle magazine.",
+    "preview": { "layout": "commerce", "bg": "#fdf7f0", "fg": "#2b2420", "accent": "#c4673f", "font": "serif", "headline": "Cookware for\nmodern kitchens", "sub": "Non-toxic, multi-functional and beautiful.", "badge": "Holiday sale — up to 40% off", "cta": "Shop cookware", "nav": [ "Cookware", "Appliances", "Bakeware" ] }
+  },
+  {
+    "id": "hay",
+    "title": "HAY",
+    "liveUrl": "https://www.hay.com",
+    "categories": [ "websites", "ecommerce", "catalog" ],
+    "addedAt": "2025-04-15",
+    "popularity": 14320,
+    "description": "Colour-blocked product tiles and a clean white frame — Scandinavian design retail presented as a catalog.",
+    "preview": { "layout": "grid", "bg": "#ffffff", "fg": "#111111", "accent": "#e94b35", "headline": "Furniture and accessories\nfor everyday life", "nav": [ "Furniture", "Lighting", "Accessories", "Stores" ], "cta": "Shop", "logo": "square" }
+  },
+  {
+    "id": "pentagram",
+    "title": "Pentagram",
+    "liveUrl": "https://www.pentagram.com",
+    "categories": [ "websites", "agency", "portfolio", "branding" ],
+    "addedAt": "2025-09-30",
+    "popularity": 32760,
+    "description": "Strict black-and-white typography and a no-nonsense project grid that lets decades of work speak for itself.",
+    "preview": { "layout": "grid", "bg": "#ffffff", "fg": "#000000", "accent": "#000000", "headline": "An independent design studio\nowned and run by its partners", "nav": [ "Work", "Partners", "News", "About" ], "cta": "Contact", "logo": "square" }
+  },
+  {
+    "id": "locomotive",
+    "title": "Locomotive",
+    "liveUrl": "https://locomotive.ca",
+    "categories": [ "websites", "agency", "portfolio" ],
+    "addedAt": "2025-07-22",
+    "popularity": 22130,
+    "description": "Massive grotesk type on warm grey with smooth-scroll swagger — the definitive Montréal agency look.",
+    "preview": { "layout": "bigtype", "bg": "#f0efeb", "fg": "#141414", "accent": "#141414", "headline": "Digital-first\ndesign agency", "sub": "Independent studio — Montréal", "logo": "circle" }
+  },
+  {
+    "id": "basement",
+    "title": "Basement Studio",
+    "liveUrl": "https://basement.studio",
+    "categories": [ "websites", "agency", "portfolio" ],
+    "addedAt": "2025-12-18",
+    "popularity": 34120,
+    "description": "Loud, black-and-orange and unapologetically big — a studio site that performs like one of its own launches.",
+    "featured": true,
+    "preview": { "layout": "bigtype", "bg": "#000000", "fg": "#ffffff", "accent": "#ff4d00", "headline": "We make\ncool stuff\nthat performs", "sub": "Digital studio — Buenos Aires", "logo": "square" }
+  },
+  {
+    "id": "instrument",
+    "title": "Instrument",
+    "liveUrl": "https://www.instrument.com",
+    "categories": [ "websites", "agency", "portfolio" ],
+    "addedAt": "2025-05-13",
+    "popularity": 15430,
+    "description": "Dark, gallery-like case-study grid with a crisp chartreuse highlight and calm, confident copy.",
+    "preview": { "layout": "grid", "bg": "#0f0f0f", "fg": "#f2f2f2", "accent": "#d9ff43", "headline": "Brand, digital and\nproduct design for leaders", "nav": [ "Work", "Capabilities", "About", "Careers" ], "logo": "ring" }
+  },
+  {
+    "id": "collins",
+    "title": "Collins",
+    "liveUrl": "https://www.wearecollins.com",
+    "categories": [ "websites", "agency", "branding" ],
+    "addedAt": "2025-03-25",
+    "popularity": 18970,
+    "description": "Elegant serif statements and an electric blue accent — brand-experience thinking expressed through type.",
+    "preview": { "layout": "bigtype", "bg": "#ffffff", "fg": "#111111", "accent": "#3d5afe", "font": "serif", "headline": "Brands that\nmove people", "sub": "Brand experience design", "logo": "circle" }
+  },
+  {
+    "id": "koto",
+    "title": "Koto",
+    "liveUrl": "https://koto.studio",
+    "categories": [ "websites", "agency", "branding", "portfolio" ],
+    "addedAt": "2025-08-08",
+    "popularity": 20760,
+    "description": "Cream backgrounds, punchy orange and a colourful work grid — a global studio with warmth and range.",
+    "preview": { "layout": "grid", "bg": "#f4f1ea", "fg": "#1a1a1a", "accent": "#ff5a1f", "headline": "A global brand and\ndigital design studio", "nav": [ "Work", "About", "Thinking", "Contact" ], "logo": "half" }
+  },
+  {
+    "id": "lusion",
+    "title": "Lusion",
+    "liveUrl": "https://lusion.co",
+    "categories": [ "websites", "agency", "portfolio" ],
+    "addedAt": "2025-11-02",
+    "popularity": 29410,
+    "description": "Immersive-studio energy distilled: concentric rings, a deep blue accent and a cinematic centered hero.",
+    "preview": { "layout": "centered", "bg": "#0b0b0e", "fg": "#f4f4f6", "accent": "#2f5bff", "headline": "Beyond visions\nwithin reach", "sub": "Creative studio crafting immersive web experiences.", "logo": "circle", "deco": "rings", "ui": "browser", "cta": "Let’s talk" }
+  },
+  {
+    "id": "obys",
+    "title": "Obys",
+    "liveUrl": "https://obys.agency",
+    "categories": [ "websites", "agency", "portfolio" ],
+    "addedAt": "2025-01-28",
+    "popularity": 13560,
+    "description": "Bookish serif headlines on stone grey with a coral accent — a design agency with a literary soul.",
+    "preview": { "layout": "bigtype", "bg": "#ece8e1", "fg": "#1a1a1a", "accent": "#ff5c39", "font": "serif", "headline": "Design agency\nwith a soul", "sub": "Brand and web design studio", "logo": "ring" }
+  },
+  {
+    "id": "brilliant",
+    "title": "Brilliant",
+    "liveUrl": "https://brilliant.org",
+    "categories": [ "websites", "education", "mobile-apps" ],
+    "addedAt": "2025-06-10",
+    "popularity": 14870,
+    "description": "Bright, optimistic learning: sunny yellow accents, chunky type and app screens that show progress loops.",
+    "preview": { "layout": "mobile", "bg": "#ffffff", "fg": "#141414", "accent": "#ffcf33", "headline": "Learn by\ndoing", "sub": "Interactive lessons in math, data and computer science.", "logo": "diamond", "cta": "Get started" }
+  },
+  {
+    "id": "duolingo",
+    "title": "Duolingo",
+    "liveUrl": "https://www.duolingo.com",
+    "categories": [ "websites", "education", "mobile-apps", "branding" ],
+    "addedAt": "2025-09-14",
+    "popularity": 33980,
+    "description": "The friendliest brand in tech: rounded shapes, a signature green and phones that make learning look like play.",
+    "preview": { "layout": "mobile", "bg": "#ffffff", "fg": "#3c3c3c", "accent": "#58cc02", "headline": "The free, fun\nway to learn", "sub": "Learn a language with bite-size lessons.", "logo": "circle", "cta": "Get started" }
+  },
+  {
+    "id": "frontend-masters",
+    "title": "Frontend Masters",
+    "liveUrl": "https://frontendmasters.com",
+    "categories": [ "websites", "education", "development-tools" ],
+    "addedAt": "2025-02-03",
+    "popularity": 12940,
+    "description": "A dark, focused course catalog with a heritage red accent and a preview of the learning experience.",
+    "preview": { "layout": "product", "bg": "#0c0c0c", "fg": "#f4f4f4", "accent": "#c02d28", "headline": "Advance your skills\nwith in-depth courses", "sub": "Taught by industry experts from top companies.", "logo": "square", "ui": "browser", "cta": "Join now" }
+  },
+  {
+    "id": "khan-academy",
+    "title": "Khan Academy",
+    "liveUrl": "https://www.khanacademy.org",
+    "categories": [ "websites", "education" ],
+    "addedAt": "2025-01-14",
+    "popularity": 11230,
+    "description": "Approachable and mission-driven: clean white space, a trustworthy blue and friendly editorial art direction.",
+    "preview": { "layout": "editorial", "bg": "#ffffff", "fg": "#21242c", "accent": "#1865f2", "headline": "For every\nstudent, every\nclassroom", "sub": "Free, world-class education for anyone, anywhere.", "logo": "diamond", "nav": [ "Courses", "Teachers", "Donate" ], "cta": "Sign up" }
+  },
+  {
+    "id": "uniswap",
+    "title": "Uniswap",
+    "liveUrl": "https://uniswap.org",
+    "categories": [ "websites", "web3", "finance", "web-apps" ],
+    "addedAt": "2025-07-03",
+    "popularity": 19320,
+    "description": "Crypto without the chaos: crisp white surfaces, a playful pink accent and a clear swap-first story.",
+    "preview": { "layout": "finance", "bg": "#ffffff", "fg": "#131313", "accent": "#fc72ff", "headline": "Swap anytime,\nanywhere", "sub": "The largest onchain marketplace. Buy and sell crypto.", "logo": "diamond", "cta": "Get started" }
+  },
+  {
+    "id": "rainbow",
+    "title": "Rainbow",
+    "liveUrl": "https://rainbow.me",
+    "categories": [ "websites", "web3", "mobile-apps" ],
+    "addedAt": "2025-04-22",
+    "popularity": 10870,
+    "description": "A wallet that feels like a consumer app — dark, glossy device shots and a bright blue call to action.",
+    "preview": { "layout": "mobile", "bg": "#0e0f12", "fg": "#f5f6f8", "accent": "#1f87ff", "headline": "The fun, simple\nand secure wallet", "sub": "Everything you need to explore onchain.", "logo": "half", "cta": "Download" }
+  },
+  {
+    "id": "phantom",
+    "title": "Phantom",
+    "liveUrl": "https://phantom.com",
+    "categories": [ "websites", "web3", "mobile-apps", "finance" ],
+    "addedAt": "2025-10-10",
+    "popularity": 18450,
+    "description": "Soft lavender everywhere with deep plum type — a crypto wallet that chose friendly over futuristic.",
+    "preview": { "layout": "mobile", "bg": "#ab9ff2", "fg": "#3c315b", "accent": "#3c315b", "headline": "Your trusted\ncrypto app", "sub": "Buy, store and swap crypto across chains.", "logo": "half", "cta": "Download" }
+  },
+  {
+    "id": "base",
+    "title": "Base",
+    "liveUrl": "https://base.org",
+    "categories": [ "websites", "web3", "branding" ],
+    "addedAt": "2025-08-29",
+    "popularity": 16210,
+    "description": "One colour, one typeface, huge scale. Electric blue gives this onchain platform an instantly ownable identity.",
+    "preview": { "layout": "bigtype", "bg": "#0052ff", "fg": "#ffffff", "accent": "#ffffff", "headline": "Base is for\neveryone", "sub": "An onchain home for builders", "logo": "circle" }
+  },
+  {
+    "id": "beehiiv",
+    "title": "beehiiv",
+    "liveUrl": "https://www.beehiiv.com",
+    "categories": [ "websites", "marketing", "web-apps", "interface" ],
+    "addedAt": "2025-11-17",
+    "popularity": 17890,
+    "description": "A dashboard-forward product story showing subscriber growth, opens and revenue in a clean light UI.",
+    "preview": { "layout": "dashboard", "bg": "#ffffff", "fg": "#0f172a", "accent": "#f5a524", "headline": "Newsletter growth", "sub": "Subscribers, opens and revenue at a glance.", "logo": "square", "nav": [ "Dashboard", "Posts", "Audience", "Grow", "Monetize", "Settings" ] }
+  },
+  {
+    "id": "kit",
+    "title": "Kit",
+    "liveUrl": "https://kit.com",
+    "categories": [ "websites", "marketing" ],
+    "addedAt": "2025-03-11",
+    "popularity": 9870,
+    "description": "Creator-friendly warmth: cream canvas, coral accents and serif headlines that feel personal, not corporate.",
+    "preview": { "layout": "editorial", "bg": "#fbf7f2", "fg": "#1f1f1f", "accent": "#ff7a6b", "font": "serif", "headline": "Grow your\naudience,\nyour way", "sub": "The creator marketing platform built around email.", "logo": "circle", "nav": [ "Features", "Creators", "Pricing" ], "cta": "Start free" }
+  },
+  {
+    "id": "typefully",
+    "title": "Typefully",
+    "liveUrl": "https://typefully.com",
+    "categories": [ "websites", "marketing", "productivity", "ai" ],
+    "addedAt": "2025-07-26",
+    "popularity": 11650,
+    "description": "Soft greys and a tidy board preview — a writing tool that sells calm, focused publishing.",
+    "preview": { "layout": "product", "bg": "#fafafa", "fg": "#111111", "accent": "#3b82f6", "headline": "Write content\npeople love", "sub": "Draft, schedule and grow on X, LinkedIn and Threads.", "logo": "circle", "ui": "board", "cta": "Start writing" }
+  },
+  {
+    "id": "unsplash",
+    "title": "Unsplash",
+    "liveUrl": "https://unsplash.com",
+    "categories": [ "websites", "assets" ],
+    "addedAt": "2025-05-02",
+    "popularity": 27650,
+    "description": "The photo grid is the product. Minimal chrome, strong typography and imagery given room to breathe.",
+    "preview": { "layout": "grid", "bg": "#ffffff", "fg": "#111111", "accent": "#111111", "headline": "The internet’s source\nfor visuals", "nav": [ "Explore", "Advertise", "Unsplash+" ], "cta": "Submit an image", "logo": "square" }
+  },
+  {
+    "id": "fontshare",
+    "title": "Fontshare",
+    "liveUrl": "https://www.fontshare.com",
+    "categories": [ "websites", "assets", "branding" ],
+    "addedAt": "2025-02-25",
+    "popularity": 15870,
+    "description": "A type foundry showing off with specimen-scale headlines and a bold red-orange accent.",
+    "preview": { "layout": "bigtype", "bg": "#f4f4f0", "fg": "#111111", "accent": "#ff3d00", "headline": "Quality fonts.\nFree for all.", "sub": "A free font service", "logo": "square" }
+  },
+  {
+    "id": "untitled-ui",
+    "title": "Untitled UI",
+    "liveUrl": "https://www.untitledui.com",
+    "categories": [ "websites", "assets", "design-tools" ],
+    "addedAt": "2025-09-21",
+    "popularity": 21340,
+    "description": "Classic SaaS craft — white canvas, violet CTA and a browser preview showcasing the component library.",
+    "preview": { "layout": "product", "bg": "#ffffff", "fg": "#101828", "accent": "#7f56d9", "headline": "The ultimate Figma\nUI kit and design system", "sub": "Thousands of components, variables and templates.", "logo": "square", "ui": "browser", "cta": "Get started" }
+  },
+  {
+    "id": "mobbin",
+    "title": "Mobbin",
+    "liveUrl": "https://mobbin.com",
+    "categories": [ "websites", "assets", "design-tools" ],
+    "addedAt": "2025-10-19",
+    "popularity": 24870,
+    "description": "A search-first hero for a UI reference library — monochrome, focused and instantly useful.",
+    "preview": { "layout": "search", "bg": "#ffffff", "fg": "#111111", "accent": "#111111", "headline": "Discover real-world\ndesign inspiration", "sub": "The world’s largest library of mobile and web screens.", "logo": "circle", "cta": "Search apps, screens, flows…" }
+  },
+  {
+    "id": "framework",
+    "title": "Framework",
+    "liveUrl": "https://frame.work",
+    "categories": [ "websites", "tech", "ecommerce" ],
+    "addedAt": "2025-06-06",
+    "popularity": 13450,
+    "description": "Straightforward hardware retail with an orange accent and product cards that emphasise modularity.",
+    "preview": { "layout": "commerce", "bg": "#ffffff", "fg": "#1e1e1e", "accent": "#f15a24", "headline": "Laptops you can\nupgrade and repair", "sub": "Modular, customizable and built to last.", "badge": "Free shipping on all laptops", "cta": "Shop laptops", "nav": [ "Laptops", "Desktop", "Marketplace" ] }
+  },
+  {
+    "id": "playdate",
+    "title": "Playdate",
+    "liveUrl": "https://play.date",
+    "categories": [ "websites", "tech", "branding" ],
+    "addedAt": "2025-04-01",
+    "popularity": 17120,
+    "description": "Sunshine-yellow canvas and quirky, confident copy — a handheld console with a sense of humour.",
+    "preview": { "layout": "editorial", "bg": "#ffc833", "fg": "#1b1b1b", "accent": "#1b1b1b", "headline": "A handheld\nwith a\ncrank", "sub": "Tiny games, delivered weekly.", "logo": "square", "nav": [ "Games", "Shop", "Dev" ], "cta": "Buy now" }
+  },
+  {
+    "id": "daylight",
+    "title": "Daylight Computer",
+    "liveUrl": "https://daylightcomputer.com",
+    "categories": [ "websites", "tech", "ecommerce" ],
+    "addedAt": "2025-11-08",
+    "popularity": 14980,
+    "description": "Sun-warmed neutrals and serif headlines position a tablet as a calm, analog-feeling object.",
+    "preview": { "layout": "editorial", "bg": "#f3eee4", "fg": "#2a2620", "accent": "#d9a35b", "font": "serif", "headline": "A calmer\ncomputer", "sub": "A paper-like tablet designed for deep focus.", "logo": "half", "nav": [ "Product", "Story", "Support" ], "cta": "Order" }
+  },
+  {
+    "id": "flighty",
+    "title": "Flighty",
+    "liveUrl": "https://flighty.com",
+    "categories": [ "websites", "mobile-apps", "productivity" ],
+    "addedAt": "2025-08-15",
+    "popularity": 16760,
+    "description": "Airport-board yellow on black and pixel-perfect phone screens that sell reliability through detail.",
+    "preview": { "layout": "mobile", "bg": "#0b0b0d", "fg": "#f6f6f6", "accent": "#ffc800", "headline": "Flight tracking,\nfinally done right", "sub": "Live flight updates, delays and gate changes.", "logo": "triangle", "cta": "Download" }
+  },
+  {
+    "id": "opal",
+    "title": "Opal",
+    "liveUrl": "https://www.opal.so",
+    "categories": [ "websites", "mobile-apps", "productivity" ],
+    "addedAt": "2025-03-31",
+    "popularity": 10340,
+    "description": "Calm deep-green darkness and a focus ring motif — screen-time software that feels like wellness.",
+    "preview": { "layout": "mobile", "bg": "#0a0f0d", "fg": "#eef5f0", "accent": "#5fd38d", "headline": "Focus on\nwhat matters", "sub": "Screen time controls built for deep work.", "logo": "diamond", "cta": "Download" }
+  },
+  {
+    "id": "halide",
+    "title": "Halide",
+    "liveUrl": "https://halide.cam",
+    "categories": [ "websites", "mobile-apps", "tech" ],
+    "addedAt": "2025-01-07",
+    "popularity": 12610,
+    "description": "A camera app marketed like pro gear: dark, tactile UI shots and a warm amber accent.",
+    "preview": { "layout": "mobile", "bg": "#111111", "fg": "#f1f1f1", "accent": "#ff9f0a", "headline": "The camera for\nthose who care", "sub": "Manual controls, RAW capture and pro-grade tools.", "logo": "ring", "cta": "Download" }
+  },
+  {
+    "id": "cleanshot",
+    "title": "CleanShot X",
+    "liveUrl": "https://cleanshot.com",
+    "categories": [ "websites", "desktop-apps", "productivity" ],
+    "addedAt": "2025-05-23",
+    "popularity": 13980,
+    "description": "A crisp Mac-native vibe: cool greys, a bright blue accent and a product window front and center.",
+    "preview": { "layout": "product", "bg": "#f7f8fa", "fg": "#14171f", "accent": "#3d7bfd", "headline": "Screenshots,\nbut powerful", "sub": "Capture, annotate and share your Mac screen.", "logo": "square", "ui": "browser", "cta": "Buy now" }
+  },
+  {
+    "id": "obsidian",
+    "title": "Obsidian",
+    "liveUrl": "https://obsidian.md",
+    "categories": [ "websites", "desktop-apps", "productivity" ],
+    "addedAt": "2025-09-06",
+    "popularity": 22870,
+    "description": "Graphite surfaces and a violet accent — a privacy-first notes app with a thoughtful, nerdy charm.",
+    "preview": { "layout": "product", "bg": "#1e1e1e", "fg": "#dadada", "accent": "#7f6df2", "headline": "Sharpen your\nthinking", "sub": "The free and flexible app for your private thoughts.", "logo": "diamond", "ui": "list", "cta": "Get Obsidian" }
+  },
+  {
+    "id": "attio",
+    "title": "Attio",
+    "liveUrl": "https://attio.com",
+    "categories": [ "websites", "interface", "web-apps" ],
+    "addedAt": "2025-12-12",
+    "popularity": 20980,
+    "description": "A dense yet airy CRM dashboard with immaculate spacing, subtle borders and a single confident blue.",
+    "preview": { "layout": "dashboard", "bg": "#ffffff", "fg": "#1a1b1f", "accent": "#266df0", "headline": "Pipeline overview", "sub": "Every deal, contact and signal in one place.", "logo": "bars", "nav": [ "Home", "Companies", "People", "Deals", "Reports", "Workflows" ] }
+  },
+  {
+    "id": "sentry",
+    "title": "Sentry",
+    "liveUrl": "https://sentry.io",
+    "categories": [ "websites", "development-tools", "interface" ],
+    "addedAt": "2025-07-11",
+    "popularity": 14120,
+    "description": "Deep aubergine UI with pink highlights — monitoring data presented with surprising warmth.",
+    "preview": { "layout": "dashboard", "bg": "#1f1633", "fg": "#f3f0fa", "accent": "#e1567c", "headline": "Issues", "sub": "Unresolved errors across all projects.", "logo": "triangle", "nav": [ "Issues", "Explore", "Insights", "Dashboards", "Releases", "Settings" ] }
+  },
+  {
+    "id": "raycast-pricing",
+    "title": "Raycast Pro Pricing",
+    "liveUrl": "https://www.raycast.com/pricing",
+    "categories": [ "sections", "productivity", "desktop-apps" ],
+    "addedAt": "2025-12-07",
+    "popularity": 18640,
+    "description": "A three-tier pricing section with a highlighted middle plan, monthly/yearly toggle and checklist rhythm.",
+    "preview": { "layout": "pricing", "bg": "#0b0b0c", "fg": "#f5f5f5", "accent": "#ff6363", "headline": "Simple plans for every workflow", "sub": "Start free. Upgrade when you need AI and cloud sync." }
+  },
+  {
+    "id": "supabase-features",
+    "title": "Supabase Feature Grid",
+    "liveUrl": "https://supabase.com/database",
+    "categories": [ "sections", "development-tools", "interface" ],
+    "addedAt": "2025-11-26",
+    "popularity": 16230,
+    "description": "A bento feature grid mixing charts, toggles and stats — dense information made scannable.",
+    "preview": { "layout": "bento", "bg": "#121212", "fg": "#ededed", "accent": "#3ecf8e", "headline": "Everything you need\nto build a backend", "sub": "Database, auth, storage and functions." }
+  },
+  {
+    "id": "cal-pricing",
+    "title": "Cal.com Pricing",
+    "liveUrl": "https://cal.com/pricing",
+    "categories": [ "sections", "productivity", "web-apps" ],
+    "addedAt": "2025-10-04",
+    "popularity": 9870,
+    "description": "Monochrome pricing cards with clear plan hierarchy and a confident ‘Most popular’ highlight.",
+    "preview": { "layout": "pricing", "bg": "#ffffff", "fg": "#111111", "accent": "#111111", "headline": "Pricing that scales with you", "sub": "Free for individuals. Simple plans for teams." }
+  },
+  {
+    "id": "linear-features",
+    "title": "Linear Feature Bento",
+    "liveUrl": "https://linear.app/features",
+    "categories": [ "sections", "interface", "productivity" ],
+    "addedAt": "2025-12-06",
+    "popularity": 21470,
+    "description": "Tight bento composition on near-black with indigo details — every tile earns its place.",
+    "preview": { "layout": "bento", "bg": "#08090a", "fg": "#f7f8f8", "accent": "#5e6ad2", "headline": "Made for modern\nproduct teams", "sub": "Built on the principles of great software." }
+  },
+  {
+    "id": "vercel-ship-og",
+    "title": "Vercel Ship OG Image",
+    "liveUrl": "https://vercel.com/ship",
+    "categories": [ "og-images", "development-tools", "branding" ],
+    "addedAt": "2025-11-30",
+    "popularity": 12340,
+    "description": "A stark, typographic event card: oversized headline, monochrome grid motif and a clean domain footer.",
+    "preview": { "layout": "og", "brand": "Vercel", "bg": "#000000", "fg": "#ededed", "accent": "#ededed", "headline": "Ship: the future\nof the AI Cloud", "sub": "Keynote, launches and live demos.", "logo": "triangle", "badge": "Event" }
+  },
+  {
+    "id": "github-blog-og",
+    "title": "GitHub Blog OG Card",
+    "liveUrl": "https://github.blog",
+    "categories": [ "og-images", "development-tools" ],
+    "addedAt": "2025-10-12",
+    "popularity": 10760,
+    "description": "Dark editorial social card with a green category label and a headline sized to survive tiny previews.",
+    "preview": { "layout": "og", "brand": "GitHub", "bg": "#0d1117", "fg": "#f0f6fc", "accent": "#3fb950", "headline": "How we ship\nsecure code at scale", "sub": "Engineering · 8 min read", "logo": "circle", "badge": "Engineering" }
+  },
+  {
+    "id": "figma-config-og",
+    "title": "Figma Config OG Image",
+    "liveUrl": "https://config.figma.com",
+    "categories": [ "og-images", "design-tools", "branding" ],
+    "addedAt": "2025-06-20",
+    "popularity": 11980,
+    "description": "Light, poster-like OG card with a vivid orange tile pattern that stands out in any feed.",
+    "preview": { "layout": "og", "brand": "Figma", "bg": "#f5f5f0", "fg": "#111111", "accent": "#ff7237", "headline": "Config: where\ndesign meets code", "sub": "The conference for people who build products.", "logo": "circle", "badge": "Conference" }
+  },
+  {
+    "id": "raycast-changelog-og",
+    "title": "Raycast Changelog OG",
+    "liveUrl": "https://www.raycast.com/changelog",
+    "categories": [ "og-images", "productivity" ],
+    "addedAt": "2025-09-27",
+    "popularity": 8760,
+    "description": "A changelog share card with a tile motif, bold release headline and quiet metadata.",
+    "preview": { "layout": "og", "brand": "Raycast", "bg": "#101012", "fg": "#f5f5f5", "accent": "#ff6363", "headline": "Notes, AI\nextensions and more", "sub": "Changelog · Release notes", "logo": "slash", "badge": "Changelog" }
+  }
+]

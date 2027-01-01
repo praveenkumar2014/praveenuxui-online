@@ -1,0 +1,16 @@
+node_modules
+dist
+.qa
+.cache
+*.log
+.DS_Store
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Local SQLite database runtime files (seeded automatically on startup)
+db/*.sqlite
+db/*.sqlite-wal
+db/*.sqlite-shm

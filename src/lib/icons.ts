@@ -1,0 +1,57 @@
+import {
+  AppWindow,
+  Blocks,
+  BookOpen,
+  Briefcase,
+  Building,
+  CodeXml,
+  Cpu,
+  Globe,
+  GraduationCap,
+  ImageIcon,
+  Landmark,
+  LayoutGrid,
+  ListChecks,
+  Megaphone,
+  Monitor,
+  Package,
+  PanelsTopLeft,
+  PenTool,
+  Rows3,
+  ShoppingBag,
+  Smartphone,
+  Sparkles,
+  Stamp,
+  type LucideIcon,
+} from "lucide-react";
+
+const ICON_MAP: Record<string, LucideIcon> = {
+  LayoutGrid,
+  Globe,
+  Rows3,
+  PanelsTopLeft,
+  Stamp,
+  ImageIcon,
+  Building,
+  AppWindow,
+  Briefcase,
+  Sparkles,
+  ShoppingBag,
+  Megaphone,
+  Package,
+  Landmark,
+  CodeXml,
+  PenTool,
+  ListChecks,
+  Smartphone,
+  Cpu,
+  Monitor,
+  Blocks,
+  GraduationCap,
+  BookOpen,
+};
+
+export function resolveIcon(name?: string): LucideIcon {
+  if (!name) return Globe;
+  return ICON_MAP[name] ?? Globe;
+}

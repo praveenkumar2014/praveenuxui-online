@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>praveenuxui.online — Website Inspiration and Web Design Examples</title>
+    <meta
+      name="description"
+      content="Curated website inspiration, design systems, and web design examples by praveenuxui.online — agencies, portfolios, AI, developer tools, finance, e-commerce and more."
+    />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="praveenuxui.online" />
+    <meta property="og:title" content="Website Inspiration and Web Design Examples — praveenuxui.online" />
+    <meta
+      property="og:description"
+      content="A curated directory of real website designs — agencies, portfolios, AI, developer tools, finance, e-commerce and more."
+    />
+    <meta property="og:image" content="/brand-logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Website Inspiration and Web Design Examples — praveenuxui.online" />
+    <meta
+      name="twitter:description"
+      content="A curated directory of real website designs — agencies, portfolios, AI, developer tools, finance, e-commerce and more."
+    />
+    <link rel="icon" type="image/png" href="/brand-logo.png" />
+    <link rel="apple-touch-icon" href="/brand-logo.png" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("siteseen:theme");
+          var theme = stored ? JSON.parse(stored) : "dark";
+          var root = document.documentElement;
+          if (theme === "light") root.classList.remove("dark");
+          else root.classList.add("dark");
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

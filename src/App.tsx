@@ -112,6 +112,19 @@ export default function App() {
 
   /* ------------------------------------------------------ auth bootstrap */
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const checkout = params.get("checkout");
+    if (checkout === "success") {
+      notify("Payment received! Pro access is being activated.");
+      params.delete("checkout");
+      const next = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+      window.history.replaceState(null, "", next);
+    } else if (checkout === "canceled") {
+      notify("Checkout canceled — no charge was made.");
+      params.delete("checkout");
+      const next = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+      window.history.replaceState(null, "", next);
+    }
     api
       .me()
       .then((res) => {
@@ -124,7 +137,7 @@ export default function App() {
       .catch(() => {
         /* guest mode */
       });
-  }, []);
+  }, [notify]);
 
   /* -------------------------------------------------------- active banner */
   useEffect(() => {

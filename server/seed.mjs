@@ -137,12 +137,14 @@ export function seedDatabase({ reset = false } = {}) {
     }
 
     // Add 2 sample pending submissions so the Admin moderation queue immediately showcases the workflow
+    const demoUserExists = !!db.prepare("SELECT 1 FROM users WHERE id = 'usr_demo'").get();
+    const submittedBy = demoUserExists ? "usr_demo" : null;
     const insertPending = db.prepare(`
       INSERT OR IGNORE INTO sites (
         id, slug, title, url, description, thumbnail_url, preview_json,
         color_palette_json, tech_stack_json, fonts_json,
         is_featured, views_count, saves_count, clicks_count, status, submitted_by
-      ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, 0, 0, 0, 0, 'pending', 'usr_demo')
+      ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, 0, 0, 0, 0, 'pending', ?)
     `);
     insertPending.run(
       "sub_atlas-notes",
@@ -154,6 +156,7 @@ export function seedDatabase({ reset = false } = {}) {
       JSON.stringify(["#0D0F14", "#F4F6FB", "#60A5FA", "#181C24", "#29303D"]),
       JSON.stringify(["Next.js", "TypeScript", "Tailwind CSS"]),
       JSON.stringify(["Inter", "Geist Mono"]),
+      submittedBy,
     );
     insertSiteCat.run("sub_atlas-notes", "websites");
     insertSiteCat.run("sub_atlas-notes", "productivity");
@@ -168,6 +171,7 @@ export function seedDatabase({ reset = false } = {}) {
       JSON.stringify(["#F5F4F0", "#111111", "#E11D48", "#E6E4DE", "#C9C6BC"]),
       JSON.stringify(["WebGL / GSAP", "Framer Motion"]),
       JSON.stringify(["Foundry Mono", "Inter"]),
+      submittedBy,
     );
     insertSiteCat.run("sub_foundry-mono", "websites");
     insertSiteCat.run("sub_foundry-mono", "assets");
@@ -211,29 +215,33 @@ export function seedDatabase({ reset = false } = {}) {
     );
   }
 
-  // 5. Sample saved sites + collection for admin/pro users
+  // 5. Sample saved sites + collection for seeded demo users (only if those users exist)
+  const hasAdmin = !!db.prepare("SELECT 1 FROM users WHERE id = 'usr_admin'").get();
+  const hasPro = !!db.prepare("SELECT 1 FROM users WHERE id = 'usr_pro'").get();
   const colCount = db.prepare("SELECT COUNT(*) as count FROM collections").get().count;
-  if (colCount === 0 || reset) {
+  if ((colCount === 0 || reset) && (hasAdmin || hasPro)) {
     const insertSaved = db.prepare("INSERT OR IGNORE INTO saved_sites (user_id, site_id) VALUES (?, ?)");
     ["linear", "vercel", "raycast", "cursor", "stripe"].forEach((id) => {
       if (db.prepare("SELECT 1 FROM sites WHERE id = ?").get(id)) {
-        insertSaved.run("usr_admin", id);
-        insertSaved.run("usr_pro", id);
+        if (hasAdmin) insertSaved.run("usr_admin", id);
+        if (hasPro) insertSaved.run("usr_pro", id);
       }
     });
-    const colId = uid("col");
-    db.prepare("INSERT INTO collections (id, user_id, name, description, is_public) VALUES (?, ?, ?, ?, ?)").run(
-      colId,
-      "usr_admin",
-      "Dark SaaS References",
-      "High-contrast developer & AI product sites with crisp hairline borders.",
-      1,
-    );
-    ["linear", "vercel", "raycast", "cursor"].forEach((id) => {
-      if (db.prepare("SELECT 1 FROM sites WHERE id = ?").get(id)) {
-        db.prepare("INSERT OR IGNORE INTO collection_items (collection_id, site_id) VALUES (?, ?)").run(colId, id);
-      }
-    });
+    if (hasAdmin) {
+      const colId = uid("col");
+      db.prepare("INSERT INTO collections (id, user_id, name, description, is_public) VALUES (?, ?, ?, ?, ?)").run(
+        colId,
+        "usr_admin",
+        "Dark SaaS References",
+        "High-contrast developer & AI product sites with crisp hairline borders.",
+        1,
+      );
+      ["linear", "vercel", "raycast", "cursor"].forEach((id) => {
+        if (db.prepare("SELECT 1 FROM sites WHERE id = ?").get(id)) {
+          db.prepare("INSERT OR IGNORE INTO collection_items (collection_id, site_id) VALUES (?, ?)").run(colId, id);
+        }
+      });
+    }
   }
 
   return {

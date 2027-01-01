@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Camera,
   CheckCircle2,
+  Download,
   Eye,
   LayoutDashboard,
   Loader2,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { CATEGORIES } from "@/data/categories";
 import { api, ApiError } from "@/lib/api";
+import { downloadText } from "@/lib/clipboard";
 import { formatCompact, getDomain } from "@/lib/format";
 import type { AdBanner, AdminOverview, CategoryDTO, Inspiration, User } from "@/types";
 import { cn } from "@/utils/cn";
@@ -220,24 +222,42 @@ export function AdminPage({ user, onBack, onRequireAuth, onNotify, onDataChanged
             <p className="text-xs text-subtle">Manage submissions, featured badges, categories, and sponsor campaigns.</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() =>
-            setEditing({
-              isNew: true,
-              title: "",
-              liveUrl: "https://",
-              description: "",
-              categories: ["websites"],
-              status: "published",
-              featured: false,
-            })
-          }
-          className="inline-flex h-9 items-center gap-2 rounded-lg bg-fg px-3.5 text-sm font-medium text-canvas hover:opacity-90"
-        >
-          <Plus className="size-4" />
-          Add site
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const data = await api.exportAdminBackup();
+                downloadText("praveenuxui-backup.json", JSON.stringify(data, null, 2));
+                onNotify("Database backup downloaded");
+              } catch {
+                onNotify("Backup export failed");
+              }
+            }}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium text-fg hover:bg-surface-2"
+          >
+            <Download className="size-4" />
+            Export backup
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setEditing({
+                isNew: true,
+                title: "",
+                liveUrl: "https://",
+                description: "",
+                categories: ["websites"],
+                status: "published",
+                featured: false,
+              })
+            }
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-fg px-3.5 text-sm font-medium text-canvas hover:opacity-90"
+          >
+            <Plus className="size-4" />
+            Add site
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}

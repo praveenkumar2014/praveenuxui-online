@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { Loader2, LogIn, ShieldCheck, Sparkles, UserPlus, X } from "lucide-react";
 import { BrandMark, BRAND_NAME } from "@/components/BrandMark";
 import { Overlay } from "@/components/Overlay";
@@ -22,6 +22,15 @@ export function AuthDialog({ open, guestSavedIds, onClose, onSuccess, onNotify }
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState(import.meta.env.DEV);
+
+  useEffect(() => {
+    if (!open) return;
+    api
+      .getConfig()
+      .then((cfg) => setDemoMode(cfg.demoMode))
+      .catch(() => {});
+  }, [open]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -222,38 +231,40 @@ export function AuthDialog({ open, guestSavedIds, onClose, onSuccess, onNotify }
         </button>
       </form>
 
-      {/* Quick demo accounts for instant testing */}
-      <div className="mt-5 border-t border-line pt-4">
-        <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-subtle">Quick demo accounts</p>
-        <div className="grid grid-cols-3 gap-1.5">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => quickLogin("admin@praveenuxui.online", "admin1234")}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-2 text-xs text-fg hover:bg-surface-2"
-          >
-            <ShieldCheck className="size-3.5 text-subtle" />
-            Admin
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => quickLogin("pro@praveenuxui.online", "pro1234")}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-2 text-xs text-fg hover:bg-surface-2"
-          >
-            <Sparkles className="size-3.5 text-subtle" />
-            Pro
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => quickLogin("demo@praveenuxui.online", "demo1234")}
-            className="inline-flex h-8 items-center justify-center rounded-lg border border-line bg-canvas px-2 text-xs text-muted hover:bg-surface-2 hover:text-fg"
-          >
-            Free User
-          </button>
+      {/* Quick demo accounts (automatically hidden when DEMO_MODE=false in production) */}
+      {demoMode && (
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-subtle">Quick demo accounts</p>
+          <div className="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => quickLogin("admin@praveenuxui.online", "admin1234")}
+              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-2 text-xs text-fg hover:bg-surface-2"
+            >
+              <ShieldCheck className="size-3.5 text-subtle" />
+              Admin
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => quickLogin("pro@praveenuxui.online", "pro1234")}
+              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-2 text-xs text-fg hover:bg-surface-2"
+            >
+              <Sparkles className="size-3.5 text-subtle" />
+              Pro
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => quickLogin("demo@praveenuxui.online", "demo1234")}
+              className="inline-flex h-8 items-center justify-center rounded-lg border border-line bg-canvas px-2 text-xs text-muted hover:bg-surface-2 hover:text-fg"
+            >
+              Free User
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </Overlay>
   );
 }

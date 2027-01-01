@@ -65,14 +65,21 @@ export function seedDatabase({ reset = false } = {}) {
     insertCat.run(c.slug, c.label, c.short, c.icon, c.heading, c.blurb, idx);
   });
 
-  // 2. Demo Users (idempotent)
+  // 2. Users (demo accounts only when DEMO_MODE=true or non-production; supports ADMIN_EMAIL/ADMIN_PASSWORD env in prod)
   const upsertUser = db.prepare(`
     INSERT OR IGNORE INTO users (id, email, name, password_hash, role, subscription_status, avatar_url)
     VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
-  upsertUser.run("usr_admin", "admin@praveenuxui.online", "Praveen (Admin)", hashPassword("admin1234"), "admin", "active", "/brand-logo.png");
-  upsertUser.run("usr_pro", "pro@praveenuxui.online", "Aarav Mehta (Pro)", hashPassword("pro1234"), "pro", "active", null);
-  upsertUser.run("usr_demo", "demo@praveenuxui.online", "Maya Lin", hashPassword("demo1234"), "user", "free", null);
+  const demoMode = process.env.DEMO_MODE === "true" || process.env.NODE_ENV !== "production";
+  if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+    upsertUser.run("usr_admin", process.env.ADMIN_EMAIL.toLowerCase(), "Admin", hashPassword(process.env.ADMIN_PASSWORD), "admin", "active", "/brand-logo.png");
+  } else if (demoMode) {
+    upsertUser.run("usr_admin", "admin@praveenuxui.online", "Praveen (Admin)", hashPassword("admin1234"), "admin", "active", "/brand-logo.png");
+  }
+  if (demoMode) {
+    upsertUser.run("usr_pro", "pro@praveenuxui.online", "Aarav Mehta (Pro)", hashPassword("pro1234"), "pro", "active", null);
+    upsertUser.run("usr_demo", "demo@praveenuxui.online", "Maya Lin", hashPassword("demo1234"), "user", "free", null);
+  }
 
   // 3. Sites (only seed if empty or reset)
   const siteCount = db.prepare("SELECT COUNT(*) as count FROM sites").get().count;

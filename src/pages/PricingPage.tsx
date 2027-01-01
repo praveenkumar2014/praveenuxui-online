@@ -31,7 +31,11 @@ export function PricingPage({ user, onBack, onRequireAuth, onNavigatePath, onNot
     setLoadingPlan(plan);
     try {
       const session = await api.createCheckout(plan);
-      onNavigatePath(session.checkoutUrl);
+      if (session.mode === "stripe" && /^https?:\/\//i.test(session.checkoutUrl)) {
+        window.location.href = session.checkoutUrl;
+      } else {
+        onNavigatePath(session.checkoutUrl);
+      }
     } catch (err) {
       onNotify(err instanceof ApiError ? err.message : "Could not initiate checkout.");
     } finally {

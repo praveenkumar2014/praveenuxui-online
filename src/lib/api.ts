@@ -29,6 +29,17 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  // Runtime config
+  getConfig: () =>
+    request<{
+      brand: string;
+      environment: string;
+      demoMode: boolean;
+      stripeEnabled: boolean;
+      oauth: { google: boolean; github: boolean };
+      cdnConfigured: boolean;
+    }>("/api/config"),
+
   // Categories
   getCategories: () => request<{ categories: CategoryDTO[] }>("/api/categories"),
   createCategory: (payload: { label: string; slug?: string; heading?: string; blurb?: string; short?: string }) =>
@@ -190,4 +201,5 @@ export const api = {
   // Admin
   getAdminOverview: () => request<AdminOverview>("/api/admin/overview"),
   getAdminUsers: () => request<{ users: User[] }>("/api/admin/users"),
+  exportAdminBackup: () => request<Record<string, unknown>>("/api/admin/export"),
 };

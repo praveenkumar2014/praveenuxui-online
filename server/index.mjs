@@ -73,6 +73,28 @@ function verifyStripeSignature(rawBody, sigHeader, secret) {
 
 // Simple in-memory rate limit buckets per agent token id (resets every 60s)
 const rateBuckets = new Map();
+// Simple IP-based brute-force protection for auth endpoints (20 attempts per 5 minutes)
+const authRateBuckets = new Map();
+const DEMO_MODE = process.env.DEMO_MODE === "true" || process.env.NODE_ENV !== "production";
+
+function checkAuthRateLimit(req, res) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "local").split(",")[0].trim();
+  const now = Date.now();
+  const winMs = 5 * 60_000;
+  const maxAttempts = 20;
+  const bucket = authRateBuckets.get(ip) || { count: 0, resetAt: now + winMs };
+  if (now > bucket.resetAt) {
+    bucket.count = 0;
+    bucket.resetAt = now + winMs;
+  }
+  bucket.count++;
+  authRateBuckets.set(ip, bucket);
+  if (bucket.count > maxAttempts) {
+    sendError(res, 429, "Too many authentication attempts. Please wait a few minutes and try again.");
+    return false;
+  }
+  return true;
+}
 
 // Ensure DB is seeded on startup
 seedDatabase({ reset: false });
@@ -438,6 +460,21 @@ async function handleApi(req, res, urlObj) {
     });
   }
 
+  // Public runtime feature config (so UI automatically adapts between dev/demo and live production)
+  if (pathname === "/api/config" && method === "GET") {
+    return sendJson(res, 200, {
+      brand: "praveenuxui.online",
+      environment: process.env.NODE_ENV || "development",
+      demoMode: DEMO_MODE,
+      stripeEnabled: Boolean(process.env.STRIPE_SECRET_KEY),
+      oauth: {
+        google: Boolean(process.env.GOOGLE_CLIENT_ID),
+        github: Boolean(process.env.GITHUB_CLIENT_ID),
+      },
+      cdnConfigured: Boolean(process.env.CDN_PUBLIC_URL),
+    });
+  }
+
   // Media screenshots serving (maps to src/assets/screenshots or CDN)
   if (pathname.startsWith("/api/media/screenshots/") && method === "GET") {
     const fileName = path.basename(pathname.slice("/api/media/screenshots/".length));
@@ -689,9 +726,18 @@ async function handleApi(req, res, urlObj) {
       const body = await readBody(req);
 
       const nextTitle = body.title !== undefined ? String(body.title).trim() : existing.title;
-      const nextUrl = body.url !== undefined || body.liveUrl !== undefined ? String(body.url ?? body.liveUrl).trim() : existing.url;
+      const rawNextUrl = body.url !== undefined || body.liveUrl !== undefined ? body.url ?? body.liveUrl : undefined;
+      const nextUrl = rawNextUrl !== undefined ? sanitizeHttpUrl(rawNextUrl, false) : existing.url;
+      if (!nextUrl) return sendError(res, 400, "Invalid http(s) website URL.");
       const nextDesc = body.description !== undefined ? String(body.description).trim() : existing.description;
-      const nextThumb = body.thumbnailUrl !== undefined ? (body.thumbnailUrl ? String(body.thumbnailUrl).trim() : null) : existing.thumbnail_url;
+      let nextThumb = existing.thumbnail_url;
+      if (body.thumbnailUrl !== undefined) {
+        if (!body.thumbnailUrl) nextThumb = null;
+        else {
+          nextThumb = sanitizeHttpUrl(body.thumbnailUrl, true);
+          if (!nextThumb) return sendError(res, 400, "Invalid thumbnail URL.");
+        }
+      }
       const nextFeatured =
         body.isFeatured !== undefined || body.featured !== undefined
           ? (body.isFeatured ?? body.featured)
@@ -752,6 +798,7 @@ async function handleApi(req, res, urlObj) {
 
   // ================= AUTH =================
   if (pathname === "/api/auth/signup" && method === "POST") {
+    if (!checkAuthRateLimit(req, res)) return;
     const body = await readBody(req);
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
@@ -779,6 +826,7 @@ async function handleApi(req, res, urlObj) {
   }
 
   if (pathname === "/api/auth/login" && method === "POST") {
+    if (!checkAuthRateLimit(req, res)) return;
     const body = await readBody(req);
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
@@ -798,7 +846,14 @@ async function handleApi(req, res, urlObj) {
 
   const oauthMatch = pathname.match(/^\/api\/auth\/oauth\/(google|github)$/);
   if (oauthMatch && method === "POST") {
+    if (!checkAuthRateLimit(req, res)) return;
     const provider = oauthMatch[1];
+    const hasProviderEnv =
+      (provider === "google" && Boolean(process.env.GOOGLE_CLIENT_ID)) ||
+      (provider === "github" && Boolean(process.env.GITHUB_CLIENT_ID));
+    if (!hasProviderEnv && !DEMO_MODE) {
+      return sendError(res, 503, `${provider} OAuth is not configured in this production environment.`);
+    }
     const body = await readBody(req);
     const email = String(body.email || `${provider}.designer@praveenuxui.online`).trim().toLowerCase();
     const name = String(body.name || (provider === "google" ? "Google Designer" : "GitHub Creator")).trim();
@@ -953,6 +1008,49 @@ async function handleApi(req, res, urlObj) {
     const plan = body.plan === "sponsor" ? "sponsor" : body.plan === "pro_annual" ? "pro_annual" : "pro_monthly";
     const priceMap = { pro_monthly: 1200, pro_annual: 9600, sponsor: 19900 };
     const sessionId = uid("cs");
+
+    // Live Stripe Checkout Session creation when STRIPE_SECRET_KEY is configured
+    if (process.env.STRIPE_SECRET_KEY) {
+      const appUrl = (process.env.APP_URL || `http://${req.headers.host || `localhost:${PORT}`}`).replace(/\/+$/, "");
+      const form = new URLSearchParams({
+        mode: plan === "sponsor" ? "payment" : "subscription",
+        "success_url": `${appUrl}/assets?checkout=success`,
+        "cancel_url": `${appUrl}/pricing?checkout=canceled`,
+        "customer_email": u.email,
+        "client_reference_id": u.id,
+        "line_items[0][quantity]": "1",
+        "line_items[0][price_data][currency]": "usd",
+        "line_items[0][price_data][unit_amount]": String(priceMap[plan]),
+        "line_items[0][price_data][product_data][name]":
+          plan === "sponsor" ? "praveenuxui.online Sponsor Slot (30 days)" : `praveenuxui.online ${plan === "pro_annual" ? "Pro Annual" : "Pro Monthly"}`,
+      });
+      if (plan !== "sponsor") {
+        form.set("line_items[0][price_data][recurring][interval]", plan === "pro_annual" ? "year" : "month");
+      }
+      const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: form.toString(),
+      });
+      const stripeData = await stripeRes.json();
+      if (!stripeRes.ok || !stripeData.url) {
+        return sendError(res, 502, stripeData?.error?.message || "Stripe checkout creation failed.");
+      }
+      db.prepare(
+        "INSERT INTO billing_sessions (id, user_id, plan, amount_cents, status) VALUES (?, ?, ?, ?, 'open')",
+      ).run(stripeData.id, u.id, plan, priceMap[plan]);
+      return sendJson(res, 200, {
+        sessionId: stripeData.id,
+        plan,
+        amountCents: priceMap[plan],
+        checkoutUrl: stripeData.url,
+        mode: "stripe",
+      });
+    }
+
     db.prepare(
       "INSERT INTO billing_sessions (id, user_id, plan, amount_cents, status) VALUES (?, ?, ?, ?, 'open')",
     ).run(sessionId, u.id, plan, priceMap[plan]);
@@ -962,7 +1060,7 @@ async function handleApi(req, res, urlObj) {
       plan,
       amountCents: priceMap[plan],
       checkoutUrl: `/billing/checkout?session=${encodeURIComponent(sessionId)}`,
-      mode: process.env.STRIPE_SECRET_KEY ? "stripe" : "sandbox",
+      mode: "sandbox",
     });
   }
 
@@ -1129,6 +1227,8 @@ async function handleApi(req, res, urlObj) {
       const existing = db.prepare("SELECT * FROM ads WHERE id = ?").get(adId);
       if (!existing) return sendError(res, 404, "Ad not found");
       const body = await readBody(req);
+      const nextTarget = body.targetUrl !== undefined ? sanitizeHttpUrl(body.targetUrl, false) : existing.target_url;
+      if (!nextTarget) return sendError(res, 400, "Invalid http(s) target URL.");
       db.prepare(
         `UPDATE ads SET title = ?, description = ?, cta_label = ?, target_url = ?, badge = ?, is_active = ?, ends_at = ?
          WHERE id = ?`,
@@ -1136,7 +1236,7 @@ async function handleApi(req, res, urlObj) {
         body.title ?? existing.title,
         body.description ?? existing.description,
         body.ctaLabel ?? existing.cta_label,
-        body.targetUrl ?? existing.target_url,
+        nextTarget,
         body.badge ?? existing.badge,
         body.isActive !== undefined ? (body.isActive ? 1 : 0) : existing.is_active,
         body.endsAt !== undefined ? body.endsAt : existing.ends_at,
@@ -1355,6 +1455,30 @@ async function handleApi(req, res, urlObj) {
     return sendJson(res, 200, { users: rows.map(publicUser) });
   }
 
+  if (pathname === "/api/admin/export" && method === "GET") {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const categories = getAllCategoriesWithCounts();
+    const siteRows = db.prepare("SELECT * FROM sites ORDER BY created_at DESC").all();
+    const catMap = getCategoriesForSiteIds(siteRows.map((r) => r.id));
+    const sites = siteRows.map((r) => formatSiteRow(r, catMap.get(r.id) || []));
+    const ads = db.prepare("SELECT * FROM ads ORDER BY created_at DESC").all();
+    const users = db.prepare("SELECT * FROM users ORDER BY created_at DESC").all().map(publicUser);
+    return sendJson(
+      res,
+      200,
+      {
+        exportedAt: new Date().toISOString(),
+        brand: "praveenuxui.online",
+        categories,
+        sites,
+        ads,
+        users,
+      },
+      { "Content-Disposition": 'attachment; filename="praveenuxui-backup.json"' },
+    );
+  }
+
   return sendError(res, 404, `Endpoint not found: ${method} ${pathname}`);
 }
 
@@ -1363,6 +1487,30 @@ const server = http.createServer(async (req, res) => {
     const urlObj = new URL(req.url || "/", `http://${req.headers.host || `localhost:${PORT}`}`);
     if (urlObj.pathname.startsWith("/api/")) {
       await handleApi(req, res, urlObj);
+      return;
+    }
+
+    // Dynamic SEO endpoints
+    if (urlObj.pathname === "/robots.txt") {
+      const origin = (process.env.APP_URL || `http://${req.headers.host || `localhost:${PORT}`}`).replace(/\/+$/, "");
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`);
+      return;
+    }
+
+    if (urlObj.pathname === "/sitemap.xml") {
+      const origin = (process.env.APP_URL || `http://${req.headers.host || `localhost:${PORT}`}`).replace(/\/+$/, "");
+      const pubSites = db.prepare("SELECT slug, updated_at, published_at FROM sites WHERE status = 'published'").all();
+      const staticPaths = ["/", "/pricing", "/submit", "/assets", "/templates"];
+      const urls = [
+        ...staticPaths.map((p) => `  <url><loc>${origin}${p}</loc><changefreq>weekly</changefreq></url>`),
+        ...pubSites.map((s) => {
+          const lastmod = String(s.updated_at || s.published_at || "").slice(0, 10);
+          return `  <url><loc>${origin}/sites/${encodeURIComponent(s.slug)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}<changefreq>monthly</changefreq></url>`;
+        }),
+      ];
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`);
       return;
     }
 

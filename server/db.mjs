@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = path.resolve(__dirname, "..");
-export const DB_PATH = path.resolve(ROOT_DIR, process.env.DB_PATH || "db/siteseen.sqlite");
+const defaultDbPath = process.env.VERCEL ? "/tmp/siteseen.sqlite" : path.resolve(ROOT_DIR, "db/siteseen.sqlite");
+export const DB_PATH = process.env.DB_PATH ? path.resolve(ROOT_DIR, process.env.DB_PATH) : defaultDbPath;
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 

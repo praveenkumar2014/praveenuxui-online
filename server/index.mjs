@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   db,
   formatSiteRow,
@@ -1482,7 +1483,7 @@ async function handleApi(req, res, urlObj) {
   return sendError(res, 404, `Endpoint not found: ${method} ${pathname}`);
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   try {
     const urlObj = new URL(req.url || "/", `http://${req.headers.host || `localhost:${PORT}`}`);
     if (urlObj.pathname.startsWith("/api/")) {
@@ -1492,14 +1493,14 @@ const server = http.createServer(async (req, res) => {
 
     // Dynamic SEO endpoints
     if (urlObj.pathname === "/robots.txt") {
-      const origin = (process.env.APP_URL || `http://${req.headers.host || `localhost:${PORT}`}`).replace(/\/+$/, "");
+      const origin = (process.env.APP_URL || `https://${req.headers.host || "praveenuxui.online"}`).replace(/\/+$/, "");
       res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
       res.end(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`);
       return;
     }
 
     if (urlObj.pathname === "/sitemap.xml") {
-      const origin = (process.env.APP_URL || `http://${req.headers.host || `localhost:${PORT}`}`).replace(/\/+$/, "");
+      const origin = (process.env.APP_URL || `https://${req.headers.host || "praveenuxui.online"}`).replace(/\/+$/, "");
       const pubSites = db.prepare("SELECT slug, updated_at, published_at FROM sites WHERE status = 'published'").all();
       const staticPaths = ["/", "/pricing", "/submit", "/assets", "/templates"];
       const urls = [
@@ -1535,8 +1536,12 @@ const server = http.createServer(async (req, res) => {
     console.error("[api error]", err);
     if (!res.headersSent) sendError(res, err.status || 500, err.message || "Internal server error");
   }
-});
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`[api] praveenuxui.online server listening on http://${HOST}:${PORT}`);
-});
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, HOST, () => {
+    console.log(`[api] praveenuxui.online server listening on http://${HOST}:${PORT}`);
+  });
+}

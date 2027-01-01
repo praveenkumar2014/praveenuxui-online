@@ -1,4 +1,4 @@
-import type { AdBanner, AdminOverview, AgentToken, CategoryDTO, Collection, Inspiration, User } from "@/types";
+import type { AdBanner, AdminOverview, AgentToken, AuditLog, CategoryDTO, Collection, Inspiration, ResourceItem, SessionInfo, User, UserRole } from "@/types";
 
 export class ApiError extends Error {
   status: number;
@@ -198,8 +198,24 @@ export const api = {
   revokeAgentToken: (id: string) =>
     request<{ ok: boolean }>(`/api/agent/tokens/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
+  // Sessions & RBAC resources
+  getSessions: () => request<{ sessions: SessionInfo[] }>("/api/auth/sessions"),
+  revokeSession: (id: string) =>
+    request<{ ok: boolean }>(`/api/auth/sessions/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  revokeOtherSessions: () =>
+    request<{ ok: boolean; revoked: number }>("/api/auth/sessions/revoke-others", { method: "POST" }),
+  getResources: (kind: "assets" | "templates") =>
+    request<{ kind: string; role: UserRole; items: ResourceItem[] }>(`/api/resources/${kind}`),
+  getSponsorAds: () => request<{ ads: AdBanner[] }>("/api/sponsor/ads"),
+
   // Admin
   getAdminOverview: () => request<AdminOverview>("/api/admin/overview"),
-  getAdminUsers: () => request<{ users: User[] }>("/api/admin/users"),
+  getAdminUsers: () => request<{ users: User[]; assignableRoles: UserRole[] }>("/api/admin/users"),
+  updateUserRole: (id: string, role: UserRole) =>
+    request<{ user: User }>(`/api/admin/users/${encodeURIComponent(id)}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }),
+  getAuditLogs: (limit = 50) => request<{ logs: AuditLog[] }>(`/api/admin/audit-logs?limit=${limit}`),
   exportAdminBackup: () => request<Record<string, unknown>>("/api/admin/export"),
 };

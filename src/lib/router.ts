@@ -7,7 +7,9 @@ export type Route =
   | { name: "collections" }
   | { name: "checkout"; sessionId: string }
   | { name: "assets" }
-  | { name: "templates" };
+  | { name: "templates" }
+  | { name: "sessions" }
+  | { name: "sponsor" };
 
 export function parseRoute(pathname = typeof window !== "undefined" ? window.location.pathname : "/"): Route {
   const clean = pathname.replace(/\/+$/, "") || "/";
@@ -18,6 +20,8 @@ export function parseRoute(pathname = typeof window !== "undefined" ? window.loc
   if (clean === "/collections") return { name: "collections" };
   if (clean === "/assets") return { name: "assets" };
   if (clean === "/templates") return { name: "templates" };
+  if (clean === "/sessions") return { name: "sessions" };
+  if (clean === "/sponsor") return { name: "sponsor" };
   if (clean === "/billing/checkout") {
     const params = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
     return { name: "checkout", sessionId: params.get("session") || "" };

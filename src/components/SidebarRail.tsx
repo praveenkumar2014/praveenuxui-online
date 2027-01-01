@@ -1,11 +1,27 @@
 import { useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from "react";
-import { Bookmark, PanelLeftClose, PanelLeftOpen, Search, type LucideIcon } from "lucide-react";
+import {
+  Bookmark,
+  FolderHeart,
+  Layers,
+  LayoutTemplate,
+  Megaphone,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { CATEGORIES } from "@/data/categories";
+import type { User } from "@/types";
 import { cn } from "@/utils/cn";
 
 interface SidebarRailProps {
   expanded: boolean;
+  user: User | null;
   active: string;
+  activeRoute: string;
   savedActive: boolean;
   savedCount: number;
   counts: Record<string, number>;
@@ -14,6 +30,7 @@ interface SidebarRailProps {
   onSelect: (slug: string) => void;
   onOpenSearch: () => void;
   onShowSaved: () => void;
+  onNavigatePath: (path: string) => void;
 }
 
 interface Tip {
@@ -21,9 +38,21 @@ interface Tip {
   top: number;
 }
 
+const can = (user: User | null, perm: string) => {
+  if (!user) return false;
+  if (user.permissions) return user.permissions.includes(perm);
+  if (user.role === "admin") return true;
+  if (perm === "sites:moderate") return user.role === "moderator";
+  if (perm === "assets:read" || perm === "templates:read") return user.role === "pro" || user.role === "moderator";
+  if (perm === "ads:own:read") return user.role === "sponsor";
+  return false;
+};
+
 export function SidebarRail({
   expanded,
+  user,
   active,
+  activeRoute,
   savedActive,
   savedCount,
   counts,
@@ -32,6 +61,7 @@ export function SidebarRail({
   onSelect,
   onOpenSearch,
   onShowSaved,
+  onNavigatePath,
 }: SidebarRailProps) {
   const [tip, setTip] = useState<Tip | null>(null);
 
@@ -42,7 +72,6 @@ export function SidebarRail({
   };
   const hideTip = () => setTip(null);
 
-  // Arrow / Home / End roving through every rail control.
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
     const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-rail-item]"));
@@ -60,6 +89,10 @@ export function SidebarRail({
     onFocus: showTip(label),
     onBlur: hideTip,
   });
+
+  const isPro = can(user, "assets:read");
+  const isSponsor = can(user, "ads:own:read");
+  const isModOrAdmin = can(user, "sites:moderate");
 
   return (
     <aside
@@ -89,6 +122,7 @@ export function SidebarRail({
         />
       </div>
       <div className="mx-3 h-px bg-line" />
+
       <nav aria-label="Categories" className="no-scrollbar min-h-0 flex-1 overflow-y-auto p-3" onScroll={hideTip}>
         <ul className="flex flex-col gap-0.5">
           {CATEGORIES.map((c) => (
@@ -97,7 +131,7 @@ export function SidebarRail({
                 icon={c.icon}
                 label={c.label}
                 href={hrefFor(c.slug)}
-                active={active === c.slug}
+                active={activeRoute === "home" && active === c.slug && !savedActive}
                 count={counts[c.slug] ?? 0}
                 expanded={expanded}
                 onClick={(e) => {
@@ -109,19 +143,108 @@ export function SidebarRail({
             </li>
           ))}
         </ul>
+
+        {/* Universal Role-Aware Workspace Navigation (Left Side) */}
+        <div className="my-3 h-px bg-line" />
+        {expanded && (
+          <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-subtle">
+            Workspace {user ? `· ${user.role}` : "· guest"}
+          </p>
+        )}
+        <ul className="flex flex-col gap-0.5">
+          <li>
+            <RailControl
+              icon={Bookmark}
+              label="Saved"
+              active={activeRoute === "home" && savedActive}
+              count={savedCount}
+              badge={!expanded && savedCount > 0 ? savedCount : undefined}
+              expanded={expanded}
+              onClick={onShowSaved}
+              {...tipHandlers(`Saved (${savedCount})`)}
+            />
+          </li>
+          <li>
+            <RailControl
+              icon={FolderHeart}
+              label="Collections"
+              active={activeRoute === "collections"}
+              expanded={expanded}
+              onClick={() => onNavigatePath("/collections")}
+              {...tipHandlers("Collections & Moodboards")}
+            />
+          </li>
+          <li>
+            <RailControl
+              icon={Plus}
+              label="Submit site"
+              active={activeRoute === "submit"}
+              expanded={expanded}
+              onClick={() => onNavigatePath("/submit")}
+              {...tipHandlers("Submit a website")}
+            />
+          </li>
+          <li>
+            <RailControl
+              icon={Layers}
+              label="Assets"
+              hint={isPro ? "PRO" : undefined}
+              active={activeRoute === "assets"}
+              expanded={expanded}
+              onClick={() => onNavigatePath("/assets")}
+              {...tipHandlers(isPro ? "Assets (Unlocked)" : "Assets (Pro)")}
+            />
+          </li>
+          <li>
+            <RailControl
+              icon={LayoutTemplate}
+              label="Templates"
+              hint={isPro ? "PRO" : undefined}
+              active={activeRoute === "templates"}
+              expanded={expanded}
+              onClick={() => onNavigatePath("/templates")}
+              {...tipHandlers(isPro ? "Templates (Unlocked)" : "Templates (Pro)")}
+            />
+          </li>
+          {isSponsor && (
+            <li>
+              <RailControl
+                icon={Megaphone}
+                label="Sponsor ads"
+                active={activeRoute === "sponsor"}
+                expanded={expanded}
+                onClick={() => onNavigatePath("/sponsor")}
+                {...tipHandlers("Sponsor Ad Console")}
+              />
+            </li>
+          )}
+          {isModOrAdmin && (
+            <li>
+              <RailControl
+                icon={ShieldCheck}
+                label={user?.role === "admin" ? "Admin CMS" : "Review Queue"}
+                active={activeRoute === "admin"}
+                expanded={expanded}
+                onClick={() => onNavigatePath("/admin")}
+                {...tipHandlers(user?.role === "admin" ? "Admin CMS" : "Moderation Queue")}
+              />
+            </li>
+          )}
+          {!isPro && (
+            <li>
+              <RailControl
+                icon={Sparkles}
+                label="Upgrade Pro"
+                active={activeRoute === "pricing"}
+                expanded={expanded}
+                onClick={() => onNavigatePath("/pricing")}
+                {...tipHandlers("Upgrade to Pro")}
+              />
+            </li>
+          )}
+        </ul>
       </nav>
-      <div className="border-t border-line p-3">
-        <RailControl
-          icon={Bookmark}
-          label="Saved"
-          active={savedActive}
-          count={savedCount}
-          badge={!expanded && savedCount > 0 ? savedCount : undefined}
-          expanded={expanded}
-          onClick={onShowSaved}
-          {...tipHandlers(`Saved (${savedCount})`)}
-        />
-      </div>
+
       {tip && !expanded && (
         <div
           role="tooltip"
@@ -166,7 +289,7 @@ function RailControl({ icon: Icon, label, expanded, href, active, count, badge, 
       </span>
       <span className={cn("min-w-0 flex-1 truncate text-sm", expanded ? "" : "sr-only", active && "font-medium")}>{label}</span>
       {expanded && hint && (
-        <kbd className="mr-2.5 rounded border border-line px-1.5 font-sans text-[11px] text-subtle">{hint}</kbd>
+        <kbd className="mr-2.5 rounded border border-line px-1.5 font-sans text-[10px] font-semibold text-subtle">{hint}</kbd>
       )}
       {expanded && count !== undefined && (
         <span className="mr-3 text-xs tabular-nums text-subtle">{count}</span>

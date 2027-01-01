@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Download,
   Eye,
+  FileClock,
   LayoutDashboard,
   Loader2,
   Megaphone,
@@ -21,7 +22,7 @@ import { CATEGORIES } from "@/data/categories";
 import { api, ApiError } from "@/lib/api";
 import { downloadText } from "@/lib/clipboard";
 import { formatCompact, getDomain } from "@/lib/format";
-import type { AdBanner, AdminOverview, CategoryDTO, Inspiration, User } from "@/types";
+import type { AdBanner, AdminOverview, AuditLog, CategoryDTO, Inspiration, User, UserRole } from "@/types";
 import { cn } from "@/utils/cn";
 
 interface AdminPageProps {
@@ -32,7 +33,7 @@ interface AdminPageProps {
   onDataChanged: () => void;
 }
 
-type AdminTab = "overview" | "sites" | "categories" | "ads" | "users";
+type AdminTab = "overview" | "sites" | "categories" | "ads" | "users" | "audit";
 
 export function AdminPage({ user, onBack, onRequireAuth, onNotify, onDataChanged }: AdminPageProps) {
   const [tab, setTab] = useState<AdminTab>("sites");
@@ -42,7 +43,12 @@ export function AdminPage({ user, onBack, onRequireAuth, onNotify, onDataChanged
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
   const [ads, setAds] = useState<AdBanner[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [assignableRoles, setAssignableRoles] = useState<UserRole[]>(["user", "pro", "sponsor", "moderator", "admin"]);
   const [loading, setLoading] = useState(false);
+
+  const isAdmin = user?.role === "admin";
+  const canModerate = user?.role === "admin" || user?.role === "moderator";
 
   // Edit / Create Site modal state
   const [editing, setEditing] = useState<Partial<Inspiration> & { isNew?: boolean } | null>(null);
@@ -51,33 +57,37 @@ export function AdminPage({ user, onBack, onRequireAuth, onNotify, onDataChanged
   const [capturingId, setCapturingId] = useState<string | null>(null);
 
   const loadAll = useCallback(async () => {
-    if (user?.role !== "admin") return;
+    if (!canModerate) return;
     setLoading(true);
     try {
-      const [ov, st, cats, adRes, usrRes] = await Promise.all([
+      const [ov, st, cats, logsRes] = await Promise.all([
         api.getAdminOverview(),
         api.getSites({ status: statusFilter, limit: 200, sort: "recent" }),
         api.getCategories(),
-        api.getAllAds(),
-        api.getAdminUsers(),
+        api.getAuditLogs(60).catch(() => ({ logs: [] })),
       ]);
       setOverview(ov);
       setSites(st.items);
       setCategories(cats.categories);
-      setAds(adRes.ads);
-      setUsers(usrRes.users);
+      setAuditLogs(logsRes.logs);
+      if (isAdmin) {
+        const [adRes, usrRes] = await Promise.all([api.getAllAds(), api.getAdminUsers()]);
+        setAds(adRes.ads);
+        setUsers(usrRes.users);
+        if (usrRes.assignableRoles?.length) setAssignableRoles(usrRes.assignableRoles);
+      }
     } catch (err) {
       onNotify(err instanceof ApiError ? err.message : "Failed to load admin data");
     } finally {
       setLoading(false);
     }
-  }, [user, statusFilter, onNotify]);
+  }, [canModerate, isAdmin, statusFilter, onNotify]);
 
   useEffect(() => {
     loadAll();
   }, [loadAll]);
 
-  if (!user || user.role !== "admin") {
+  if (!user || !canModerate) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <ShieldCheck className="mx-auto size-10 text-muted" />
@@ -264,13 +274,16 @@ export function AdminPage({ user, onBack, onRequireAuth, onNotify, onDataChanged
       <div className="mt-6 flex flex-wrap gap-1 border-b border-line pb-3">
         {(
           [
-            { id: "overview", label: "Overview", icon: LayoutDashboard },
-            { id: "sites", label: "Sites & Queue", icon: ShieldCheck, badge: pendingCount > 0 ? pendingCount : undefined },
-            { id: "categories", label: "Categories", icon: Tags },
-            { id: "ads", label: "Ads & Sponsors", icon: Megaphone },
-            { id: "users", label: "Users", icon: Users },
+            { id: "overview", label: "Overview", icon: LayoutDashboard, show: true },
+            { id: "sites", label: "Sites & Queue", icon: ShieldCheck, badge: pendingCount > 0 ? pendingCount : undefined, show: true },
+            { id: "categories", label: "Categories", icon: Tags, show: isAdmin },
+            { id: "ads", label: "Ads & Sponsors", icon: Megaphone, show: isAdmin },
+            { id: "users", label: "Users & Roles", icon: Users, show: isAdmin },
+            { id: "audit", label: "Audit Logs", icon: FileClock, show: true },
           ] as const
-        ).map((t) => (
+        )
+          .filter((t) => t.show)
+          .map((t) => (
           <button
             key={t.id}
             type="button"
@@ -590,12 +603,69 @@ export function AdminPage({ user, onBack, onRequireAuth, onNotify, onDataChanged
                     <div className="text-xs text-subtle">{u.email}</div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded bg-surface-3 px-2 py-0.5 text-xs font-medium uppercase text-fg">{u.role}</span>
+                    <select
+                      aria-label={`Role for ${u.email}`}
+                      value={u.role}
+                      disabled={u.id === user.id}
+                      onChange={async (e) => {
+                        const nextRole = e.target.value as UserRole;
+                        try {
+                          await api.updateUserRole(u.id, nextRole);
+                          onNotify(`Updated ${u.email} role to ${nextRole}`);
+                          loadAll();
+                        } catch (err) {
+                          onNotify(err instanceof ApiError ? err.message : "Failed to change role");
+                        }
+                      }}
+                      className="h-8 rounded-lg border border-line bg-canvas px-2 text-xs font-medium uppercase text-fg disabled:opacity-60"
+                    >
+                      {assignableRoles.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-4 py-3 text-xs capitalize text-muted">{u.subscriptionStatus}</td>
                   <td className="px-4 py-3 text-xs text-subtle">{u.createdAt.slice(0, 10)}</td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* AUDIT LOGS */}
+      {tab === "audit" && (
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-line bg-surface">
+          <table className="w-full min-w-[680px] text-left text-sm">
+            <thead className="border-b border-line text-xs text-subtle">
+              <tr>
+                <th className="px-4 py-3 font-medium">Action</th>
+                <th className="px-4 py-3 font-medium">Actor</th>
+                <th className="px-4 py-3 font-medium">Target</th>
+                <th className="px-4 py-3 font-medium">Time</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {auditLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-6 text-center text-xs text-subtle">
+                    No audit events logged yet.
+                  </td>
+                </tr>
+              ) : (
+                auditLogs.map((log) => (
+                  <tr key={log.id}>
+                    <td className="px-4 py-3 font-mono text-xs text-fg">{log.action}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{log.actorEmail}</td>
+                    <td className="px-4 py-3 text-xs text-subtle">
+                      {log.targetType ? `${log.targetType}:${log.targetId}` : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-xs tabular-nums text-subtle">{log.createdAt}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

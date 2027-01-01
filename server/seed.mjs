@@ -78,6 +78,8 @@ export function seedDatabase({ reset = false } = {}) {
   }
   if (demoMode) {
     upsertUser.run("usr_pro", "pro@praveenuxui.online", "Aarav Mehta (Pro)", hashPassword("pro1234"), "pro", "active", null);
+    upsertUser.run("usr_mod", "mod@praveenuxui.online", "Riya Kapoor (Mod)", hashPassword("mod1234"), "moderator", "active", null);
+    upsertUser.run("usr_sponsor", "sponsor@praveenuxui.online", "Northwind Sponsor", hashPassword("sponsor1234"), "sponsor", "active", null);
     upsertUser.run("usr_demo", "demo@praveenuxui.online", "Maya Lin", hashPassword("demo1234"), "user", "free", null);
   }
 
@@ -192,7 +194,7 @@ export function seedDatabase({ reset = false } = {}) {
       "Get the kit",
       "https://praveenuxui.online/sponsors/northwind-ui",
       "Ad",
-      "hello@northwindui.example",
+      "sponsor@praveenuxui.online",
       14820,
       492,
       1,

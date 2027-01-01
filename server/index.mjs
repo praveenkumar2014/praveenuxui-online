@@ -11,6 +11,7 @@ import {
   hashPassword,
   hashToken,
   inferSiteMetadata,
+  logAudit,
   publicUser,
   ROOT_DIR,
   safeJsonParse,
@@ -18,6 +19,7 @@ import {
   uid,
   verifyPassword,
 } from "./db.mjs";
+import { ASSIGNABLE_ROLES, getPermissionsForRole, hasPermission, isValidRole, ROLE_PERMISSIONS } from "./rbac.mjs";
 import { captureSiteScreenshot } from "./screenshot-worker.mjs";
 import { seedDatabase } from "./seed.mjs";
 
@@ -218,14 +220,22 @@ function requireUser(req, res) {
   return u;
 }
 
-function requireAdmin(req, res) {
+function getClientIp(req) {
+  return String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "local").split(",")[0].trim();
+}
+
+function requirePermission(req, res, permission) {
   const u = requireUser(req, res);
   if (!u) return null;
-  if (u.role !== "admin") {
-    sendError(res, 403, "Admin access required");
+  if (!hasPermission(u.role, permission)) {
+    sendError(res, 403, `Missing required permission: ${permission} (current role: ${u.role})`);
     return null;
   }
   return u;
+}
+
+function requireAdmin(req, res) {
+  return requirePermission(req, res, "sites:manage");
 }
 
 function syncGuestSavedSites(userId, guestIds) {
@@ -473,6 +483,38 @@ async function handleApi(req, res, urlObj) {
         github: Boolean(process.env.GITHUB_CLIENT_ID),
       },
       cdnConfigured: Boolean(process.env.CDN_PUBLIC_URL),
+      roles: ASSIGNABLE_ROLES,
+      permissionsMatrix: ROLE_PERMISSIONS,
+    });
+  }
+
+  // OpenAPI 3.1 schema for API consumers / FastAPI parity / Swagger UI
+  if (pathname === "/api/openapi.json" && method === "GET") {
+    const origin = (process.env.APP_URL || `https://${req.headers.host || "praveenuxui.online"}`).replace(/\/+$/, "");
+    return sendJson(res, 200, {
+      openapi: "3.1.0",
+      info: {
+        title: "praveenuxui.online API",
+        version: "2.0.0",
+        description: "Full-stack curated web design inspiration directory with universal RBAC, billing, ads, MCP, and agent endpoints.",
+      },
+      servers: [{ url: origin }],
+      paths: {
+        "/api/health": { get: { summary: "Service health and counts" } },
+        "/api/config": { get: { summary: "Runtime feature flags and RBAC matrix" } },
+        "/api/sites": { get: { summary: "Paginated sites list" }, post: { summary: "Submit or create a site" } },
+        "/api/sites/{idOrSlug}": { get: { summary: "Site detail" }, patch: { summary: "Moderate/edit site" }, delete: { summary: "Delete site" } },
+        "/api/categories": { get: { summary: "List categories with counts" }, post: { summary: "Create category (admin)" } },
+        "/api/search": { get: { summary: "Ranked full-text + fuzzy search" } },
+        "/api/auth/me": { get: { summary: "Current user + resolved permissions" } },
+        "/api/auth/sessions": { get: { summary: "List active login sessions" } },
+        "/api/resources/{kind}": { get: { summary: "RBAC-gated Assets/Templates library (pro/mod/admin)" } },
+        "/api/sponsor/ads": { get: { summary: "Sponsor own campaign metrics" } },
+        "/api/admin/users/{id}/role": { patch: { summary: "Update user role (admin)" } },
+        "/api/admin/audit-logs": { get: { summary: "Security & moderation audit trail" } },
+        "/api/v1/agent/sites": { get: { summary: "Scoped Bearer API key endpoint for AI agents" } },
+        "/api/v1/agent/mcp": { get: { summary: "MCP manifest" }, post: { summary: "MCP JSON-RPC 2.0 endpoint" } },
+      },
     });
   }
 
@@ -565,9 +607,9 @@ async function handleApi(req, res, urlObj) {
     const limit = Math.min(200, Math.max(1, rawLimit));
 
     const user = getAuthUser(req);
-    const isAdmin = user?.role === "admin";
+    const canModerate = user && hasPermission(user.role, "sites:moderate");
     let statusFilter = "published";
-    if (isAdmin && ["all", "draft", "pending", "published"].includes(statusParam)) {
+    if (canModerate && ["all", "draft", "pending", "published"].includes(statusParam)) {
       statusFilter = statusParam;
     }
 
@@ -713,15 +755,15 @@ async function handleApi(req, res, urlObj) {
 
     if (method === "GET") {
       const user = getAuthUser(req);
-      const site = getSiteByIdOrSlug(idOrSlug, user?.role === "admin");
+      const site = getSiteByIdOrSlug(idOrSlug, Boolean(user && hasPermission(user.role, "sites:moderate")));
       if (!site) return sendError(res, 404, "Site not found");
       const related = getRelatedSites(site, 6);
       return sendJson(res, 200, { site, related });
     }
 
     if (method === "PATCH") {
-      const admin = requireAdmin(req, res);
-      if (!admin) return;
+      const actor = requirePermission(req, res, "sites:moderate");
+      if (!actor) return;
       const existing = db.prepare("SELECT * FROM sites WHERE id = ? OR slug = ?").get(idOrSlug, idOrSlug);
       if (!existing) return sendError(res, 404, "Site not found");
       const body = await readBody(req);
@@ -783,6 +825,15 @@ async function handleApi(req, res, urlObj) {
           }
         }
       }
+
+      logAudit({
+        actor,
+        action: nextStatus === "published" && existing.status !== "published" ? "site.publish" : "site.update",
+        targetType: "site",
+        targetId: existing.id,
+        metadata: { title: nextTitle, status: nextStatus, isFeatured: Boolean(nextFeatured) },
+        ip: getClientIp(req),
+      });
 
       return sendJson(res, 200, { site: getSiteByIdOrSlug(existing.id, true) });
     }
@@ -897,8 +948,92 @@ async function handleApi(req, res, urlObj) {
 
   if (pathname === "/api/auth/me" && method === "GET") {
     const u = getAuthUser(req);
-    if (!u) return sendJson(res, 200, { user: null, savedIds: [], collections: [] });
-    return sendJson(res, 200, { user: publicUser(u), ...getSavedPayloadForUser(u.id) });
+    if (!u) return sendJson(res, 200, { user: null, permissions: getPermissionsForRole("guest"), savedIds: [], collections: [] });
+    return sendJson(res, 200, { user: publicUser(u), permissions: getPermissionsForRole(u.role), ...getSavedPayloadForUser(u.id) });
+  }
+
+  // Multi-device session manager
+  if (pathname === "/api/auth/sessions" && method === "GET") {
+    const u = requireUser(req, res);
+    if (!u) return;
+    const rows = db
+      .prepare("SELECT id, created_at, expires_at FROM sessions WHERE user_id = ? ORDER BY created_at DESC")
+      .all(u.id);
+    return sendJson(res, 200, {
+      sessions: rows.map((s) => ({
+        id: s.id,
+        prefix: s.id.slice(0, 10),
+        isCurrent: s.id === u.session_id,
+        createdAt: s.created_at,
+        expiresAt: s.expires_at,
+      })),
+    });
+  }
+
+  if (pathname === "/api/auth/sessions/revoke-others" && method === "POST") {
+    const u = requireUser(req, res);
+    if (!u) return;
+    const r = db.prepare("DELETE FROM sessions WHERE user_id = ? AND id != ?").run(u.id, u.session_id);
+    logAudit({ actor: u, action: "auth.revoke_other_sessions", targetType: "user", targetId: u.id, metadata: { revoked: r.changes }, ip: getClientIp(req) });
+    return sendJson(res, 200, { ok: true, revoked: r.changes });
+  }
+
+  const sessDelMatch = pathname.match(/^\/api\/auth\/sessions\/([^/]+)$/);
+  if (sessDelMatch && method === "DELETE") {
+    const u = requireUser(req, res);
+    if (!u) return;
+    const sid = decodeURIComponent(sessDelMatch[1]);
+    db.prepare("DELETE FROM sessions WHERE id = ? AND user_id = ?").run(sid, u.id);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // Server-side RBAC gated Pro resources (/assets & /templates)
+  const resMatch = pathname.match(/^\/api\/resources\/(assets|templates)$/);
+  if (resMatch && method === "GET") {
+    const kind = resMatch[1];
+    const perm = kind === "assets" ? "assets:read" : "templates:read";
+    const u = requirePermission(req, res, perm);
+    if (!u) return;
+    const catalog =
+      kind === "assets"
+        ? [
+            { id: "ast_mono_ui", title: "Monochrome UI Kit v4", meta: "Figma · 420 components", tag: "UI Kit", downloadUrl: "/api/resources/assets?item=ast_mono_ui" },
+            { id: "ast_icons", title: "Linear-Style Hairline Icons", meta: "SVG & React · 1,200 icons", tag: "Icons", downloadUrl: "/api/resources/assets?item=ast_icons" },
+            { id: "ast_mockups", title: "Studio Mockup Pack", meta: "MacBook & iPhone · 28 scenes", tag: "Mockups", downloadUrl: "/api/resources/assets?item=ast_mockups" },
+            { id: "ast_fonts", title: "Variable Sans & Mono Bundle", meta: "WOFF2 · 12 weights", tag: "Fonts", downloadUrl: "/api/resources/assets?item=ast_fonts" },
+          ]
+        : [
+            { id: "tpl_saas", title: "SaaS Launch Framer Template", meta: "Framer · Dark + Light", tag: "Framer", downloadUrl: "/api/resources/templates?item=tpl_saas" },
+            { id: "tpl_agency", title: "Agency Case Study System", meta: "Next.js + Tailwind", tag: "Code", downloadUrl: "/api/resources/templates?item=tpl_agency" },
+            { id: "tpl_docs", title: "Design System Docs Template", meta: "Notion + MDX", tag: "Notion", downloadUrl: "/api/resources/templates?item=tpl_docs" },
+            { id: "tpl_ai", title: "AI Product Landing Page", meta: "Figma + Webflow", tag: "Figma", downloadUrl: "/api/resources/templates?item=tpl_ai" },
+          ];
+    return sendJson(res, 200, { kind, role: u.role, items: catalog });
+  }
+
+  // Sponsor portal: own campaigns & analytics
+  if (pathname === "/api/sponsor/ads" && method === "GET") {
+    const u = requirePermission(req, res, "ads:own:read");
+    if (!u) return;
+    const ads = hasPermission(u.role, "ads:manage")
+      ? db.prepare("SELECT * FROM ads ORDER BY created_at DESC").all()
+      : db.prepare("SELECT * FROM ads WHERE lower(sponsor_email) = lower(?) ORDER BY created_at DESC").all(u.email);
+    return sendJson(res, 200, {
+      ads: ads.map((a) => ({
+        id: a.id,
+        title: a.title,
+        description: a.description,
+        ctaLabel: a.cta_label,
+        targetUrl: a.target_url,
+        badge: a.badge,
+        sponsorEmail: a.sponsor_email,
+        impressions: a.impressions,
+        clicks: a.clicks,
+        isActive: Boolean(a.is_active),
+        startsAt: a.starts_at,
+        endsAt: a.ends_at,
+      })),
+    });
   }
 
   // ================= SAVED & COLLECTIONS =================
@@ -1114,13 +1249,23 @@ async function handleApi(req, res, urlObj) {
 
     if (eventType === "checkout.session.completed") {
       db.prepare("UPDATE billing_sessions SET status = 'completed', completed_at = datetime('now') WHERE id = ?").run(sessionId);
-      const targetUser = db.prepare("SELECT role FROM users WHERE id = ?").get(session.user_id);
-      const nextRole = targetUser?.role === "admin" ? "admin" : "pro";
+      const targetUser = db.prepare("SELECT * FROM users WHERE id = ?").get(session.user_id);
+      const keepRole = ["admin", "moderator"].includes(targetUser?.role);
+      const nextRole = keepRole ? targetUser.role : session.plan === "sponsor" ? "sponsor" : "pro";
       db.prepare(
         "UPDATE users SET role = ?, subscription_status = 'active', updated_at = datetime('now') WHERE id = ?",
       ).run(nextRole, session.user_id);
       const updated = db.prepare("SELECT * FROM users WHERE id = ?").get(session.user_id);
+      logAudit({ actor: updated, action: "billing.checkout_completed", targetType: "billing_session", targetId: sessionId, metadata: { plan: session.plan, role: nextRole }, ip: getClientIp(req) });
       return sendJson(res, 200, { received: true, user: publicUser(updated), plan: session.plan });
+    }
+    if (eventType === "customer.subscription.deleted" || eventType === "invoice.payment_failed") {
+      const status = eventType === "invoice.payment_failed" ? "past_due" : "canceled";
+      const targetUser = db.prepare("SELECT * FROM users WHERE id = ?").get(session.user_id);
+      const nextRole = ["admin", "moderator"].includes(targetUser?.role) ? targetUser.role : status === "canceled" ? "user" : targetUser?.role;
+      db.prepare("UPDATE users SET role = ?, subscription_status = ?, updated_at = datetime('now') WHERE id = ?").run(nextRole, status, session.user_id);
+      logAudit({ actor: targetUser, action: `billing.${eventType}`, targetType: "user", targetId: session.user_id, metadata: { status, nextRole }, ip: getClientIp(req) });
+      return sendJson(res, 200, { received: true, status, role: nextRole });
     }
     return sendJson(res, 200, { received: true });
   }
@@ -1345,26 +1490,106 @@ async function handleApi(req, res, urlObj) {
   }
 
   if (pathname === "/api/v1/agent/mcp" && method === "GET") {
-    const origin = `http://${req.headers.host || `localhost:${PORT}`}`;
+    const origin = (process.env.APP_URL || `https://${req.headers.host || `localhost:${PORT}`}`).replace(/\/+$/, "");
     return sendJson(res, 200, {
       name: "praveenuxui-siteseen",
-      version: "1.0.0",
+      version: "2.0.0",
+      protocol: "jsonrpc-2.0",
       description: "Curated web design inspiration directory by praveenuxui.online",
       endpoints: {
+        mcp: `${origin}/api/v1/agent/mcp`,
         sites: `${origin}/api/v1/agent/sites`,
         search: `${origin}/api/search?q=`,
+        openapi: `${origin}/api/openapi.json`,
       },
+      tools: ["search_sites", "list_sites", "get_site"],
       auth: { type: "bearer", header: "Authorization: Bearer <pk_praveen_...>" },
     });
+  }
+
+  // Real MCP JSON-RPC 2.0 handler (initialize, tools/list, tools/call)
+  if (pathname === "/api/v1/agent/mcp" && method === "POST") {
+    const authCtx = authenticateAgentToken(req, res);
+    if (!authCtx) return;
+    const rpc = await readBody(req);
+    const id = rpc.id ?? 1;
+    const reply = (result) => sendJson(res, 200, { jsonrpc: "2.0", id, result }, authCtx.headers);
+
+    if (rpc.method === "initialize") {
+      return reply({
+        protocolVersion: "2024-11-05",
+        capabilities: { tools: {} },
+        serverInfo: { name: "praveenuxui-online", version: "2.0.0" },
+      });
+    }
+    if (rpc.method === "tools/list") {
+      return reply({
+        tools: [
+          {
+            name: "search_sites",
+            description: "Search curated web design examples by keyword, category, or domain",
+            inputSchema: { type: "object", properties: { q: { type: "string" }, limit: { type: "number" } }, required: ["q"] },
+          },
+          {
+            name: "list_sites",
+            description: "List published websites filtered by category",
+            inputSchema: { type: "object", properties: { category: { type: "string" }, limit: { type: "number" } } },
+          },
+          {
+            name: "get_site",
+            description: "Get full metadata, color palette, tech stack, and fonts for a site slug",
+            inputSchema: { type: "object", properties: { slug: { type: "string" } }, required: ["slug"] },
+          },
+        ],
+      });
+    }
+    if (rpc.method === "tools/call") {
+      const toolName = rpc.params?.name;
+      const args = rpc.params?.arguments || {};
+      const scopes = safeJsonParse(authCtx.token.scopes_json, ["sites:read"]);
+      if (!scopes.includes("sites:read")) {
+        return sendJson(res, 403, { jsonrpc: "2.0", id, error: { code: -32001, message: "Token missing sites:read scope" } }, authCtx.headers);
+      }
+      if (toolName === "get_site") {
+        const site = getSiteByIdOrSlug(String(args.slug || ""), false);
+        return reply({ content: [{ type: "text", text: JSON.stringify(site || { error: "Not found" }, null, 2) }] });
+      }
+      const rows = db.prepare("SELECT * FROM sites WHERE status = 'published'").all();
+      const catMap = getCategoriesForSiteIds(rows.map((r) => r.id));
+      let items = rows.map((r) => formatSiteRow(r, catMap.get(r.id) || []));
+      if (toolName === "search_sites" && args.q) {
+        items = items.filter((i) => scoreSiteSearch(i, String(args.q)) > 0);
+      } else if (args.category && args.category !== "all") {
+        items = items.filter((i) => i.categories.includes(String(args.category)));
+      }
+      const limited = items.slice(0, Math.min(50, Number(args.limit) || 10)).map((s) => ({
+        slug: s.slug,
+        title: s.title,
+        url: s.url,
+        categories: s.categories,
+        colorPalette: s.colorPalette,
+        techStack: s.techStack,
+      }));
+      return reply({ content: [{ type: "text", text: JSON.stringify(limited, null, 2) }] });
+    }
+    return sendJson(res, 400, { jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown MCP method: ${rpc.method}` } }, authCtx.headers);
   }
 
   if (pathname === "/api/v1/agent/sites" && method === "GET") {
     const authCtx = authenticateAgentToken(req, res);
     if (!authCtx) return;
+    const tokenScopes = safeJsonParse(authCtx.token.scopes_json, ["sites:read"]);
     const category = urlObj.searchParams.get("category") || "all";
     const q = (urlObj.searchParams.get("q") || "").trim();
     const limit = Math.min(100, Math.max(1, Number(urlObj.searchParams.get("limit")) || 25));
     const savedOnly = urlObj.searchParams.get("saved") === "true";
+
+    if (savedOnly && !tokenScopes.includes("saved:read")) {
+      return sendJson(res, 403, { error: "Token missing required scope: saved:read" }, authCtx.headers);
+    }
+    if (!savedOnly && !tokenScopes.includes("sites:read")) {
+      return sendJson(res, 403, { error: "Token missing required scope: sites:read" }, authCtx.headers);
+    }
 
     let rows = db.prepare("SELECT * FROM sites WHERE status = 'published'").all();
     if (savedOnly) {
@@ -1411,10 +1636,10 @@ async function handleApi(req, res, urlObj) {
     );
   }
 
-  // ================= ADMIN OVERVIEW & USERS =================
+  // ================= ADMIN OVERVIEW, USERS, ROLES & AUDIT LOGS =================
   if (pathname === "/api/admin/overview" && method === "GET") {
-    const admin = requireAdmin(req, res);
-    if (!admin) return;
+    const actor = requirePermission(req, res, "sites:moderate");
+    if (!actor) return;
     const siteStats = db
       .prepare(
         `SELECT
@@ -1450,10 +1675,56 @@ async function handleApi(req, res, urlObj) {
   }
 
   if (pathname === "/api/admin/users" && method === "GET") {
-    const admin = requireAdmin(req, res);
+    const admin = requirePermission(req, res, "users:manage");
     if (!admin) return;
     const rows = db.prepare("SELECT * FROM users ORDER BY created_at DESC").all();
-    return sendJson(res, 200, { users: rows.map(publicUser) });
+    return sendJson(res, 200, { users: rows.map(publicUser), assignableRoles: ASSIGNABLE_ROLES });
+  }
+
+  const userRoleMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)\/role$/);
+  if (userRoleMatch && method === "PATCH") {
+    const admin = requirePermission(req, res, "users:manage");
+    if (!admin) return;
+    const targetId = decodeURIComponent(userRoleMatch[1]);
+    const body = await readBody(req);
+    if (!isValidRole(body.role)) {
+      return sendError(res, 400, `Invalid role. Must be one of: ${ASSIGNABLE_ROLES.join(", ")}`);
+    }
+    const existing = db.prepare("SELECT * FROM users WHERE id = ?").get(targetId);
+    if (!existing) return sendError(res, 404, "User not found");
+    if (existing.id === admin.id && body.role !== "admin") {
+      return sendError(res, 400, "Cannot demote your own active admin account.");
+    }
+    db.prepare("UPDATE users SET role = ?, updated_at = datetime('now') WHERE id = ?").run(body.role, existing.id);
+    logAudit({
+      actor: admin,
+      action: "user.role_changed",
+      targetType: "user",
+      targetId: existing.id,
+      metadata: { email: existing.email, from: existing.role, to: body.role },
+      ip: getClientIp(req),
+    });
+    const updated = db.prepare("SELECT * FROM users WHERE id = ?").get(existing.id);
+    return sendJson(res, 200, { user: publicUser(updated) });
+  }
+
+  if (pathname === "/api/admin/audit-logs" && method === "GET") {
+    const actor = requirePermission(req, res, "audit:read");
+    if (!actor) return;
+    const limit = Math.min(200, Math.max(1, Number(urlObj.searchParams.get("limit")) || 50));
+    const rows = db.prepare("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?").all(limit);
+    return sendJson(res, 200, {
+      logs: rows.map((r) => ({
+        id: r.id,
+        actorEmail: r.actor_email || "system",
+        action: r.action,
+        targetType: r.target_type,
+        targetId: r.target_id,
+        metadata: safeJsonParse(r.metadata_json, {}),
+        ip: r.ip_address,
+        createdAt: r.created_at,
+      })),
+    });
   }
 
   if (pathname === "/api/admin/export" && method === "GET") {

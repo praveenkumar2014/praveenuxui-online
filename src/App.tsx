@@ -27,6 +27,7 @@ import { buildSearch, isSortKey, readUrl, writeUrl } from "@/lib/url";
 import { AdminPage } from "@/pages/AdminPage";
 import { CollectionsPage } from "@/pages/CollectionsPage";
 import { CheckoutPage, GatedResourcePage, PricingPage } from "@/pages/PricingPage";
+import { SessionsPage, SponsorPage } from "@/pages/SessionsPage";
 import { SiteDetailPage } from "@/pages/SiteDetailPage";
 import { SubmitPage } from "@/pages/SubmitPage";
 import type { AdBanner, Collection, Inspiration, SortKey, User, ViewState } from "@/types";
@@ -431,27 +432,28 @@ export default function App() {
         onHome={goHome}
       />
 
-      {route.name === "home" && (
-        <SidebarRail
-          expanded={railExpanded}
-          active={view.category}
-          savedActive={isSavedView}
-          savedCount={savedIds.length}
-          counts={counts}
-          hrefFor={hrefFor}
-          onToggle={() => setRailExpanded((v) => !v)}
-          onSelect={selectCategory}
-          onOpenSearch={openSearch}
-          onShowSaved={showSaved}
-        />
-      )}
+      <SidebarRail
+        expanded={railExpanded}
+        user={user}
+        active={view.category}
+        activeRoute={route.name}
+        savedActive={isSavedView}
+        savedCount={savedIds.length}
+        counts={counts}
+        hrefFor={hrefFor}
+        onToggle={() => setRailExpanded((v) => !v)}
+        onSelect={selectCategory}
+        onOpenSearch={openSearch}
+        onShowSaved={showSaved}
+        onNavigatePath={navigatePath}
+      />
 
       <main
         id="main"
         tabIndex={-1}
         className={cn(
           "outline-none transition-[padding] duration-300 ease-out",
-          route.name === "home" ? (railExpanded ? "lg:pl-60" : "lg:pl-[68px]") : "",
+          railExpanded ? "lg:pl-60" : "lg:pl-[68px]",
         )}
       >
         {route.name === "site" ? (
@@ -509,6 +511,20 @@ export default function App() {
               setCollections(p.collections);
             }}
             onNotify={notify}
+          />
+        ) : route.name === "sessions" ? (
+          <SessionsPage
+            user={user}
+            onBack={goHome}
+            onRequireAuth={() => setAuthOpen(true)}
+            onNotify={notify}
+          />
+        ) : route.name === "sponsor" ? (
+          <SponsorPage
+            user={user}
+            onBack={goHome}
+            onRequireAuth={() => setAuthOpen(true)}
+            onNavigatePath={navigatePath}
           />
         ) : route.name === "admin" ? (
           <AdminPage

@@ -4,6 +4,8 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 
+import { getPermissionsForRole } from "./rbac.mjs";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = path.resolve(__dirname, "..");
 const defaultDbPath = process.env.VERCEL ? "/tmp/siteseen.sqlite" : path.resolve(ROOT_DIR, "db/siteseen.sqlite");
@@ -25,7 +27,7 @@ export function initSchema() {
       oauth_provider TEXT,
       oauth_provider_id TEXT,
       avatar_url TEXT,
-      role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'pro', 'admin')),
+      role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'pro', 'sponsor', 'moderator', 'admin')),
       subscription_status TEXT NOT NULL DEFAULT 'free' CHECK (subscription_status IN ('free', 'active', 'canceled', 'past_due')),
       stripe_customer_id TEXT,
       stripe_subscription_id TEXT,
@@ -175,7 +177,54 @@ export function initSchema() {
     );
 
     CREATE INDEX IF NOT EXISTS idx_events_type_created ON analytics_events (event_type, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_id TEXT,
+      actor_email TEXT,
+      action TEXT NOT NULL,
+      target_type TEXT,
+      target_id TEXT,
+      metadata_json TEXT NOT NULL DEFAULT '{}',
+      ip_address TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs (created_at DESC);
   `);
+
+  // Safe migration for existing SQLite DBs created before moderator/sponsor roles were added
+  try {
+    const tbl = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get();
+    if (tbl?.sql && !tbl.sql.includes("'moderator'")) {
+      db.exec("PRAGMA foreign_keys = OFF;");
+      db.exec(`
+        CREATE TABLE users_v2 (
+          id TEXT PRIMARY KEY,
+          email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+          name TEXT NOT NULL,
+          password_hash TEXT,
+          oauth_provider TEXT,
+          oauth_provider_id TEXT,
+          avatar_url TEXT,
+          role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'pro', 'sponsor', 'moderator', 'admin')),
+          subscription_status TEXT NOT NULL DEFAULT 'free' CHECK (subscription_status IN ('free', 'active', 'canceled', 'past_due')),
+          stripe_customer_id TEXT,
+          stripe_subscription_id TEXT,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        INSERT INTO users_v2 SELECT * FROM users;
+        DROP TABLE users;
+        ALTER TABLE users_v2 RENAME TO users;
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_users_oauth ON users (oauth_provider, oauth_provider_id) WHERE oauth_provider IS NOT NULL AND oauth_provider_id IS NOT NULL;
+      `);
+      db.exec("PRAGMA foreign_keys = ON;");
+    }
+  } catch (err) {
+    console.warn("[db] Role migration skipped:", err?.message);
+  }
 }
 
 export function uid(prefix = "") {
@@ -231,9 +280,29 @@ export function publicUser(row) {
     oauthProvider: row.oauth_provider || null,
     avatarUrl: row.avatar_url || null,
     role: row.role,
+    permissions: getPermissionsForRole(row.role),
     subscriptionStatus: row.subscription_status,
     createdAt: row.created_at,
   };
+}
+
+export function logAudit({ actor, action, targetType = null, targetId = null, metadata = {}, ip = null }) {
+  try {
+    db.prepare(
+      `INSERT INTO audit_logs (actor_id, actor_email, action, target_type, target_id, metadata_json, ip_address)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      actor?.id || null,
+      actor?.email || null,
+      String(action),
+      targetType,
+      targetId ? String(targetId) : null,
+      JSON.stringify(metadata || {}),
+      ip ? String(ip).slice(0, 64) : null,
+    );
+  } catch {
+    /* Never break user flow on audit write failure */
+  }
 }
 
 export function formatSiteRow(row, categories = []) {

@@ -341,7 +341,7 @@ export function CheckoutPage({
   );
 }
 
-/** Gated Assets / Templates view showcasing paywall unlocking via Pro subscription. */
+/** Gated Assets / Templates view backed by server-side RBAC (/api/resources/:kind). */
 export function GatedResourcePage({
   kind,
   user,
@@ -353,8 +353,22 @@ export function GatedResourcePage({
   onNavigatePath: (path: string) => void;
   onRequireAuth: () => void;
 }) {
-  const unlocked = user?.role === "pro" || user?.role === "admin";
-  const items =
+  const unlocked =
+    user?.role === "pro" || user?.role === "moderator" || user?.role === "admin" || Boolean(user?.permissions?.includes(`${kind}:read`));
+  const [serverItems, setServerItems] = useState<{ id?: string; title: string; meta: string; tag: string; downloadUrl?: string }[] | null>(null);
+
+  useEffect(() => {
+    if (!unlocked) {
+      setServerItems(null);
+      return;
+    }
+    api
+      .getResources(kind)
+      .then((res) => setServerItems(res.items))
+      .catch(() => setServerItems(null));
+  }, [kind, unlocked, user?.id]);
+
+  const fallbackItems =
     kind === "assets"
       ? [
           { title: "Monochrome UI Kit v4", meta: "Figma · 420 components", tag: "UI Kit" },
@@ -368,6 +382,7 @@ export function GatedResourcePage({
           { title: "Design System Docs Template", meta: "Notion + MDX", tag: "Notion" },
           { title: "AI Product Landing Page", meta: "Figma + Webflow", tag: "Figma" },
         ];
+  const items = serverItems ?? fallbackItems;
 
   return (
     <div className="mx-auto max-w-[1160px] px-4 pb-20 pt-8 sm:px-6 lg:px-10">

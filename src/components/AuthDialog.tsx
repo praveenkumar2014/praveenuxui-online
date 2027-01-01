@@ -235,32 +235,48 @@ export function AuthDialog({ open, guestSavedIds, onClose, onSuccess, onNotify }
       {demoMode && (
         <div className="mt-5 border-t border-line pt-4">
           <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-subtle">Quick demo accounts</p>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
             <button
               type="button"
               disabled={loading}
               onClick={() => quickLogin("admin@praveenuxui.online", "admin1234")}
-              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-2 text-xs text-fg hover:bg-surface-2"
+              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-1.5 text-[11px] text-fg hover:bg-surface-2"
             >
-              <ShieldCheck className="size-3.5 text-subtle" />
+              <ShieldCheck className="size-3 text-subtle" />
               Admin
             </button>
             <button
               type="button"
               disabled={loading}
-              onClick={() => quickLogin("pro@praveenuxui.online", "pro1234")}
-              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-2 text-xs text-fg hover:bg-surface-2"
+              onClick={() => quickLogin("mod@praveenuxui.online", "mod1234")}
+              className="inline-flex h-8 items-center justify-center rounded-lg border border-line bg-canvas px-1.5 text-[11px] text-fg hover:bg-surface-2"
             >
-              <Sparkles className="size-3.5 text-subtle" />
+              Mod
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => quickLogin("pro@praveenuxui.online", "pro1234")}
+              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-line bg-canvas px-1.5 text-[11px] text-fg hover:bg-surface-2"
+            >
+              <Sparkles className="size-3 text-subtle" />
               Pro
             </button>
             <button
               type="button"
               disabled={loading}
-              onClick={() => quickLogin("demo@praveenuxui.online", "demo1234")}
-              className="inline-flex h-8 items-center justify-center rounded-lg border border-line bg-canvas px-2 text-xs text-muted hover:bg-surface-2 hover:text-fg"
+              onClick={() => quickLogin("sponsor@praveenuxui.online", "sponsor1234")}
+              className="inline-flex h-8 items-center justify-center rounded-lg border border-line bg-canvas px-1.5 text-[11px] text-fg hover:bg-surface-2"
             >
-              Free User
+              Sponsor
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => quickLogin("demo@praveenuxui.online", "demo1234")}
+              className="inline-flex h-8 items-center justify-center rounded-lg border border-line bg-canvas px-1.5 text-[11px] text-muted hover:bg-surface-2 hover:text-fg"
+            >
+              User
             </button>
           </div>
         </div>

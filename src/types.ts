@@ -61,15 +61,45 @@ export interface ToastMessage {
   message: string;
 }
 
+export type UserRole = "user" | "pro" | "sponsor" | "moderator" | "admin";
+
 export interface User {
   id: string;
   email: string;
   name: string;
   oauthProvider?: string | null;
   avatarUrl?: string | null;
-  role: "user" | "pro" | "admin";
+  role: UserRole;
+  permissions?: string[];
   subscriptionStatus: "free" | "active" | "canceled" | "past_due";
   createdAt: string;
+}
+
+export interface SessionInfo {
+  id: string;
+  prefix: string;
+  isCurrent: boolean;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface AuditLog {
+  id: number;
+  actorEmail: string;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  metadata: Record<string, unknown>;
+  ip: string | null;
+  createdAt: string;
+}
+
+export interface ResourceItem {
+  id: string;
+  title: string;
+  meta: string;
+  tag: string;
+  downloadUrl: string;
 }
 
 export interface Collection {

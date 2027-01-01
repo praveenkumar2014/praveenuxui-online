@@ -12,6 +12,7 @@ import {
   Layers,
   LayoutTemplate,
   LogOut,
+  Megaphone,
   Menu,
   Moon,
   Palette,
@@ -21,6 +22,7 @@ import {
   Rows3,
   Search,
   Shapes,
+  Shield,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -210,14 +212,14 @@ export function TopBar(props: TopBarProps) {
             Pricing
           </a>
 
-          {user?.role === "admin" && (
+          {(user?.role === "admin" || user?.role === "moderator") && (
             <button
               type="button"
               onClick={() => onNavigatePath("/admin")}
               className="hidden h-9 items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-medium text-fg transition-colors hover:border-line-strong hover:bg-surface-2 md:inline-flex"
             >
               <ShieldCheck className="size-4" strokeWidth={1.75} />
-              Admin
+              {user.role === "admin" ? "Admin" : "Queue"}
             </button>
           )}
 
@@ -263,8 +265,16 @@ export function TopBar(props: TopBarProps) {
               {accountOpen && (
                 <div className="absolute right-0 top-full z-50 mt-2 w-60 animate-pop-in rounded-xl border border-line bg-surface p-1.5 shadow-2xl shadow-black/40">
                   <div className="border-b border-line px-3 py-2">
-                    <p className="truncate text-sm font-medium text-fg">{user.name}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-medium text-fg">{user.name}</p>
+                      <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted">
+                        {user.role}
+                      </span>
+                    </div>
                     <p className="truncate text-xs text-subtle">{user.email}</p>
+                    <p className="mt-1 text-[10px] text-subtle">
+                      {user.permissions?.length ?? 0} active permissions
+                    </p>
                   </div>
                   <div className="py-1">
                     <button
@@ -303,7 +313,20 @@ export function TopBar(props: TopBarProps) {
                         Upgrade to Pro
                       </button>
                     )}
-                    {user.role === "admin" && (
+                    {(user.role === "sponsor" || user.role === "admin") && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          onNavigatePath("/sponsor");
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg"
+                      >
+                        <Megaphone className="size-4" />
+                        Sponsor console
+                      </button>
+                    )}
+                    {(user.role === "admin" || user.role === "moderator") && (
                       <button
                         type="button"
                         onClick={() => {
@@ -313,9 +336,20 @@ export function TopBar(props: TopBarProps) {
                         className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg"
                       >
                         <ShieldCheck className="size-4" />
-                        Admin CMS
+                        {user.role === "admin" ? "Admin CMS" : "Moderation queue"}
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        onNavigatePath("/sessions");
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-muted hover:bg-surface-2 hover:text-fg"
+                    >
+                      <Shield className="size-4" />
+                      Sessions &amp; security
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
